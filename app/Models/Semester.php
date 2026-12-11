@@ -44,7 +44,7 @@ class Semester extends Model
 
     public function getFullNameAttribute()
     {
-        return $this->tahunAjaran->nama_tahun_ajaran.' - '.$this->nama_semester;
+        return ($this->tahunAjaran?->nama_tahun_ajaran ?? '-').' - '.$this->nama_semester;
     }
 
     public function scopeAktif($query)

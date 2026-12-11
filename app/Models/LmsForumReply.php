@@ -11,6 +11,10 @@ class LmsForumReply extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'content' => \App\Casts\SanitizedHtml::class,
+    ];
+
     public function thread()
     {
         return $this->belongsTo(LmsForumThread::class, 'lms_forum_thread_id');

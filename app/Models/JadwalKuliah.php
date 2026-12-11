@@ -76,7 +76,10 @@ class JadwalKuliah extends Model
 
     public function getFullTitleAttribute()
     {
-        return $this->mataKuliah->nama_mata_kuliah . ' (' . $this->mataKuliah->kode_mata_kuliah . ')';
+        $nama = $this->mataKuliah?->nama_mata_kuliah ?? '-';
+        $kode = $this->mataKuliah?->kode_mata_kuliah ?? '-';
+
+        return $nama . ' (' . $kode . ')';
     }
 
     public function scopeAktif($query)

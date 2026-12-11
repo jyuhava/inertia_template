@@ -79,7 +79,7 @@ class KrsRegistrationService
                 'kelas_kuliah_id' => $kelasKuliah->id,
                 'mata_kuliah_id' => $kelasKuliah->mata_kuliah_id,
                 'kurikulum_mata_kuliah_id' => $this->findCurriculumCourseId($registration, $kelasKuliah),
-                'sks_snapshot' => $kelasKuliah->mataKuliah->sks,
+                'sks_snapshot' => $kelasKuliah->mataKuliah?->sks ?? 0,
                 'status' => 'active',
             ]);
 

@@ -37,6 +37,17 @@ class CourseAttendanceModuleTest extends TestCase
         $this->actingAs($lecturerUser)->post(route('dosen.kelas-absensi.open', $class), ['meeting_number' => 1, 'meeting_date' => now()->toDateString(), 'start_time' => '08:00', 'end_time' => '09:00'])->assertRedirect();
         $meeting = $class->meetings()->first();
         $this->assertSame(1, $meeting->attendances()->count());
+
+        $this->actingAs($lecturerUser)->get(route('dosen.kelas-absensi.index', $class))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dosen/Absensi/KelasKuliah'));
+
+        $this->actingAs($lecturerUser)->get(route('dosen.kelas-absensi.show', [$class, $meeting]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Dosen/Absensi/Meeting')
+                ->has('meeting.attendances', 1));
+
         $this->actingAs($lecturerUser)->put(route('dosen.kelas-absensi.record', [$class, $meeting]), ['attendances' => [['mahasiswa_id' => $student->id, 'status' => 'present']]])->assertRedirect();
         $this->actingAs($lecturerUser)->post(route('dosen.kelas-absensi.complete', [$class, $meeting]))->assertRedirect();
         $this->assertSame('completed', $meeting->fresh()->status);

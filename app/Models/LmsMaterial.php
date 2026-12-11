@@ -11,6 +11,10 @@ class LmsMaterial extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'content' => \App\Casts\SanitizedHtml::class,
+    ];
+
     public function chapter()
     {
         return $this->belongsTo(LmsChapter::class, 'lms_chapter_id');

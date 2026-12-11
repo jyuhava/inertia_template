@@ -57,7 +57,7 @@ class PeriodePmbController extends Controller
             'keterangan' => 'nullable|string',
         ]);
 
-        PeriodePmb::create($request->all());
+        PeriodePmb::create($request->validated());
 
         return redirect()->route('admin.periode-pmb.index')
             ->with('success', 'Periode PMB berhasil ditambahkan!');
@@ -112,7 +112,7 @@ class PeriodePmbController extends Controller
             'keterangan' => 'nullable|string',
         ]);
 
-        $periodePmb->update($request->all());
+        $periodePmb->update($request->validated());
 
         return redirect()->route('admin.periode-pmb.index')
             ->with('success', 'Periode PMB berhasil diperbarui!');

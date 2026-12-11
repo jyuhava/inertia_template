@@ -156,7 +156,7 @@ export default function Index({ periodeAktif, krsData, jadwalTersedia, mahasiswa
                             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-white/85">
                                 <span className="inline-flex items-center gap-1">
                                     <CalendarDaysIcon className="h-3.5 w-3.5 text-white/70" />
-                                    {periodeAktif.tahun_ajaran?.tahun_mulai}/{periodeAktif.tahun_ajaran?.tahun_selesai}{' '}
+                                    {periodeAktif.tahun_ajaran?.nama_tahun_ajaran}{' '}
                                     {periodeAktif.semester?.nama_semester}
                                 </span>
                                 <span className="inline-flex items-center gap-1">

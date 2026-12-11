@@ -94,7 +94,7 @@ export default function Index({ periodeKrs }) {
 
     const filtered = periodeKrs.data.filter((p) =>
         p.nama_periode?.toLowerCase().includes(search.toLowerCase()) ||
-        p.tahun_ajaran?.tahun_mulai?.toString().includes(search) ||
+        p.tahun_ajaran?.nama_tahun_ajaran?.toString().includes(search) ||
         p.semester?.nama_semester?.toLowerCase().includes(search.toLowerCase())
     );
 
@@ -153,7 +153,7 @@ export default function Index({ periodeKrs }) {
                                         <tr key={periode.id} className="hover:bg-[#fafafa]">
                                             <td data-label="Nama Periode" className="px-4 py-3 text-sm font-semibold text-neutral-900">{periode.nama_periode}</td>
                                             <td data-label="Tahun Ajaran" className="px-4 py-3 text-sm text-neutral-600">
-                                                {periode.tahun_ajaran?.tahun_mulai} - {periode.tahun_ajaran?.tahun_selesai}
+                                                {periode.tahun_ajaran?.nama_tahun_ajaran}
                                             </td>
                                             <td data-label="Semester" className="px-4 py-3 text-sm text-neutral-600">{periode.semester?.nama_semester}</td>
                                             <td data-label="Tanggal" className="px-4 py-3 text-sm text-neutral-600">

@@ -27,9 +27,12 @@ class LmsStudentController extends Controller
             ->with([
                 'jadwalKuliah.mataKuliah',
                 'jadwalKuliah.dosen',
-                'jadwalKuliah.lmsCourse.chapters.materials',
-                'jadwalKuliah.lmsCourse.chapters.assignments',
-                'jadwalKuliah.lmsCourse.chapters.forums',
+                // Hanya kolom yang dipakai untuk hitungan: konten materi
+                // (longText) tidak perlu dimuat ke memori.
+                'jadwalKuliah.lmsCourse.chapters' => fn ($query) => $query->select('id', 'lms_course_id'),
+                'jadwalKuliah.lmsCourse.chapters.materials' => fn ($query) => $query->select('id', 'lms_chapter_id'),
+                'jadwalKuliah.lmsCourse.chapters.assignments' => fn ($query) => $query->select('id', 'lms_chapter_id'),
+                'jadwalKuliah.lmsCourse.chapters.forums' => fn ($query) => $query->select('id', 'lms_chapter_id'),
             ])
             ->get();
 
@@ -182,7 +185,10 @@ class LmsStudentController extends Controller
     public function toggleProgress(Request $request, LmsMaterial $material)
     {
         $mahasiswa = auth()->user()->mahasiswa;
-        
+
+        $material->loadMissing('chapter.course');
+        $this->ensureMahasiswaCanAccessJadwal($mahasiswa, $material->chapter?->course?->jadwal_kuliah_id);
+
         $progress = LmsMaterialProgress::where('mahasiswa_id', $mahasiswa->id)
             ->where('lms_material_id', $material->id)
             ->first();
@@ -249,6 +255,10 @@ class LmsStudentController extends Controller
     public function submitAssignment(Request $request, LmsAssignment $assignment)
     {
         $mahasiswa = auth()->user()->mahasiswa;
+
+        $assignment->loadMissing('chapter.course');
+        $this->ensureMahasiswaCanAccessJadwal($mahasiswa, $assignment->chapter?->course?->jadwal_kuliah_id);
+
         $submission = \App\Models\LmsAssignmentSubmission::where('mahasiswa_id', $mahasiswa->id)
             ->where('lms_assignment_id', $assignment->id)
             ->first();
@@ -391,5 +401,17 @@ class LmsStudentController extends Controller
         $thread->update(['last_activity_at' => now()]);
 
         return back()->with('success', 'Balasan berhasil ditambahkan.');
+    }
+
+    private function ensureMahasiswaCanAccessJadwal($mahasiswa, ?int $jadwalKuliahId): void
+    {
+        $hasAccess = $jadwalKuliahId && $mahasiswa->krs()
+            ->whereIn('status', ['diambil', 'disetujui'])
+            ->where('jadwal_kuliah_id', $jadwalKuliahId)
+            ->exists();
+
+        if (! $hasAccess) {
+            abort(403, 'Anda tidak memiliki akses ke kelas ini.');
+        }
     }
 }

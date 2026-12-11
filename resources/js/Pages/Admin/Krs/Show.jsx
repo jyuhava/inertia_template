@@ -143,7 +143,7 @@ export default function Show({ mahasiswa, periodeKrs, krsData, totalSks }) {
                             <DetailItem label="Periode">
                                 <p className="text-lg font-bold text-neutral-900">{periodeKrs.nama_periode}</p>
                             </DetailItem>
-                            <DetailItem label="Tahun Ajaran">{periodeKrs.tahun_ajaran.tahun}</DetailItem>
+                            <DetailItem label="Tahun Ajaran">{periodeKrs.tahun_ajaran.nama_tahun_ajaran}</DetailItem>
                             <DetailItem label="Semester">{periodeKrs.semester.nama_semester}</DetailItem>
                         </div>
                     </Box>

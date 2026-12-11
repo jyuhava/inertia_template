@@ -144,6 +144,23 @@ export default function MaterialShow({ material, chapter, course, isCompleted })
                                         </div>
                                     ) : null}
 
+                                    {material.type === 'video' && material.video_url ? (
+                                        <div className="border border-neutral-200 bg-neutral-50 p-4">
+                                            <div className="mb-2 flex items-center gap-2 text-sm font-bold text-neutral-700">
+                                                <PlayGlyph />
+                                                <span>Tautan Video</span>
+                                            </div>
+                                            <a
+                                                href={material.video_url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="inline-flex items-center gap-2 bg-black px-3 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-neutral-800"
+                                            >
+                                                Buka Video
+                                            </a>
+                                        </div>
+                                    ) : null}
+
                                     {material.type === 'file' && material.file_path ? (
                                         <div className="border border-neutral-200 bg-neutral-50 p-4">
                                             <div className="mb-2 flex items-center gap-2 text-sm font-bold text-neutral-700">

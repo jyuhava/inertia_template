@@ -106,7 +106,7 @@ export default function Show({ mahasiswa, periodeKrs, krs, ips, ipk, totalSks, t
                         <DetailItem label="NIM">{mahasiswa.nim}</DetailItem>
                         <DetailItem label="Program Studi">{mahasiswa.prodi?.nama_prodi || '-'}</DetailItem>
                         <DetailItem label="Semester">
-                            {periodeKrs.semester?.nama_semester} {periodeKrs.tahun_ajaran?.tahun_mulai}/{periodeKrs.tahun_ajaran?.tahun_selesai}
+                            {periodeKrs.semester?.nama_semester} {periodeKrs.tahun_ajaran?.nama_tahun_ajaran}
                         </DetailItem>
                     </div>
                 </Box>

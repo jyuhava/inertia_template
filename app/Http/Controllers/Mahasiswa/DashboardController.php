@@ -19,7 +19,7 @@ class DashboardController extends Controller
         $mahasiswa = Mahasiswa::with('prodi')->where('user_id', $user->id)->first();
 
         if (! $mahasiswa) {
-            return redirect()->route('dashboard')->with('error', 'Data mahasiswa tidak ditemukan.');
+            return redirect('/')->with('error', 'Data mahasiswa tidak ditemukan.');
         }
 
         $periodeAktif = PeriodeKrs::aktif()
@@ -85,6 +85,16 @@ class DashboardController extends Controller
             ->where('mahasiswa_id', $mahasiswa->id)
             ->where('status', 'disetujui')
             ->get();
+
+        // Preload penilaian sekali jalan (menghindari N+1 dari akses per KRS).
+        $penilaianByKrs = Penilaian::where('mahasiswa_id', $mahasiswa->id)
+            ->whereIn('jadwal_kuliah_id', $approvedKrs->pluck('jadwal_kuliah_id')->unique())
+            ->get()
+            ->keyBy(fn ($p) => $p->jadwal_kuliah_id.'|'.$p->periode_krs_id);
+
+        foreach ($approvedKrs as $krs) {
+            $krs->setRelation('penilaian', $penilaianByKrs->get($krs->jadwal_kuliah_id.'|'.$krs->periode_krs_id));
+        }
 
         $totalSksLulus = 0;
         $totalSksIpk = 0;
@@ -153,7 +163,7 @@ class DashboardController extends Controller
             ],
             'periodeAktif' => $periodeAktif ? [
                 'nama' => $periodeAktif->nama_periode,
-                'tahun_ajaran' => $periodeAktif->tahunAjaran?->tahun,
+                'tahun_ajaran' => $periodeAktif->tahunAjaran?->nama_tahun_ajaran,
                 'semester' => $periodeAktif->semester?->nama_semester,
                 'tanggal_mulai' => $periodeAktif->tanggal_mulai?->format('d M Y'),
                 'tanggal_selesai' => $periodeAktif->tanggal_selesai?->format('d M Y'),

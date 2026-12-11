@@ -240,15 +240,28 @@ window.route = (name, params = {}) => {
         'dosen.absensi.update': (id) => `/dosen/absensi/${id}/update`,
         'dosen.absensi.pertemuan.delete': (id) => `/dosen/absensi/${id}/pertemuan`,
         'dosen.absensi.rekap': (id) => `/dosen/absensi/${id}/rekap`,
+        // Absensi berbasis Kelas Kuliah
+        'dosen.kelas-absensi.index': (id) => `/dosen/kelas-kuliah/${id}/absensi`,
+        'dosen.kelas-absensi.open': (id) => `/dosen/kelas-kuliah/${id}/absensi`,
+        'dosen.kelas-absensi.show': (params) => {
+            const [classId, meetingId] = Array.isArray(params) ? params : [];
+            return `/dosen/kelas-kuliah/${classId}/absensi/${meetingId}`;
+        },
+        'dosen.kelas-absensi.record': (params) => {
+            const [classId, meetingId] = Array.isArray(params) ? params : [];
+            return `/dosen/kelas-kuliah/${classId}/absensi/${meetingId}`;
+        },
+        'dosen.kelas-absensi.complete': (params) => {
+            const [classId, meetingId] = Array.isArray(params) ? params : [];
+            return `/dosen/kelas-kuliah/${classId}/absensi/${meetingId}/complete`;
+        },
         // Outcome-Based Education routes
         'admin.obe.taxonomy-levels.index': '/admin/obe/taxonomy-levels',
         'admin.obe.cpl.index': '/admin/obe/cpl',
-        'admin.obe.cpl.create': '/admin/obe/cpl/create',
         'admin.obe.cpmk.index': '/admin/obe/cpmk',
         'admin.obe.mapping.index': '/admin/obe/mapping',
         'admin.obe.assessments.index': '/admin/obe/assessments',
         'admin.obe.report.index': '/admin/obe/report',
-        'dosen.obe.index': '/dosen/obe',
         // Profile routes
         'profile.edit': '/profile',
         'logout': '/logout',
@@ -289,7 +302,6 @@ window.route = (name, params = {}) => {
         'admin.calon-mahasiswa.convert': (id) => `/admin/calon-mahasiswa/${id}/convert`,
         'admin.calon-mahasiswa.export': '/admin/calon-mahasiswa/export/csv',
         'admin.calon-mahasiswa.download-dokumen': (id) => `/admin/calon-mahasiswa/dokumen/${id}/download`,
-        'admin.upload-dokumen.download': (id) => `/admin/upload-dokumen/${id}/download`,
 
         // Calon Mahasiswa routes
         'calon-mahasiswa.dashboard': '/calon-mahasiswa/dashboard',
@@ -419,7 +431,6 @@ window.route = (name, params = {}) => {
         'admin.lpm.programs.index': '/admin/lpm/programs',
         'admin.lpm.programs.create': '/admin/lpm/programs/create',
         'admin.lpm.programs.store': '/admin/lpm/programs',
-        'admin.lpm.programs.show': (id) => `/admin/lpm/programs/${id}`,
         'admin.lpm.programs.edit': (id) => `/admin/lpm/programs/${id}/edit`,
         'admin.lpm.programs.update': (id) => `/admin/lpm/programs/${id}`,
         'admin.lpm.programs.destroy': (id) => `/admin/lpm/programs/${id}`,

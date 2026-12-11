@@ -63,7 +63,7 @@ class KrsValidationService
 
         $maxSks = $periode->maksimal_sks;
         if ($maxSks !== null) {
-            $newTotal = $registration->total_sks + (float) $kelasKuliah->mataKuliah->sks;
+            $newTotal = $registration->total_sks + (float) ($kelasKuliah->mataKuliah?->sks ?? 0);
             if ($newTotal > $maxSks) {
                 $problems[] = "Total SKS akan menjadi {$newTotal}, melebihi batas maksimal {$maxSks} SKS.";
             }
@@ -81,7 +81,7 @@ class KrsValidationService
     public function validatePrerequisites(Mahasiswa $mahasiswa, KelasKuliah $kelasKuliah): array
     {
         $problems = [];
-        $prereqs = $kelasKuliah->mataKuliah->prasyarats;
+        $prereqs = $kelasKuliah->mataKuliah?->prasyarats ?? collect();
 
         foreach ($prereqs as $prereq) {
             $taken = StudentCourseRegistration::where('mahasiswa_id', $mahasiswa->id)
@@ -109,7 +109,7 @@ class KrsValidationService
 
         foreach ($newSchedules as $newSchedule) {
             foreach ($existingItems as $item) {
-                foreach ($item->kelasKuliah->jadwals as $existingSchedule) {
+                foreach ($item->kelasKuliah?->jadwals ?? collect() as $existingSchedule) {
                     if ($existingSchedule->hari !== $newSchedule->hari) {
                         continue;
                     }
@@ -168,8 +168,12 @@ class KrsValidationService
                 $problems[] = 'Mata kuliah tidak tersedia untuk Program Studi mahasiswa.';
             }
             $problems = array_merge($problems, $this->validatePrerequisites($registration->mahasiswa, $kelas));
-            if ($item->kelasKuliah->jumlah_terdaftar > $item->kelasKuliah->kapasitas) {
-                $problems[] = "Kelas {$item->kelasKuliah->nama_lengkap} sudah melebihi kapasitas.";
+            $kelasItem = $item->kelasKuliah;
+            if (! $kelasItem) {
+                continue;
+            }
+            if ($kelasItem->jumlah_terdaftar > $kelasItem->kapasitas) {
+                $problems[] = "Kelas {$kelasItem->nama_lengkap} sudah melebihi kapasitas.";
             }
         }
 

@@ -92,7 +92,7 @@ export default function Index({ mahasiswa, periodeKrs, ipk }) {
                                 <div key={periode.id} className="flex flex-col items-start justify-between gap-4 border border-neutral-200 p-4 transition-colors hover:bg-neutral-50 md:flex-row md:items-center">
                                     <div>
                                         <h4 className="font-bold text-neutral-900">
-                                            {periode.semester?.nama_semester} {periode.tahun_ajaran?.tahun_mulai}/{periode.tahun_ajaran?.tahun_selesai}
+                                            {periode.semester?.nama_semester} {periode.tahun_ajaran?.nama_tahun_ajaran}
                                         </h4>
                                         <p className="text-sm text-neutral-600">{periode.nama_periode}</p>
                                         <p className="text-xs text-neutral-500">

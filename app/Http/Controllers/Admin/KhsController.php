@@ -80,14 +80,20 @@ class KhsController extends Controller
             ->whereIn('status', ['disetujui'])
             ->get();
 
-        $krs = $krsList->map(function($krs) {
-            $mataKuliah = $krs->jadwalKuliah->mataKuliah;
-            
-            // Get penilaian untuk KRS ini
-            $penilaian = Penilaian::where('mahasiswa_id', $krs->mahasiswa_id)
-                                 ->where('jadwal_kuliah_id', $krs->jadwal_kuliah_id)
-                                 ->where('periode_krs_id', $krs->periode_krs_id)
-                                 ->first();
+        // Preload penilaian sekali jalan (menghindari N+1).
+        $penilaianByKrs = Penilaian::where('mahasiswa_id', $mahasiswa->id)
+            ->where('periode_krs_id', $periodeKrs->id)
+            ->get()
+            ->keyBy('jadwal_kuliah_id');
+
+        $krs = $krsList->map(function($krs) use ($penilaianByKrs) {
+            $mataKuliah = $krs->jadwalKuliah?->mataKuliah;
+            if (! $mataKuliah) {
+                return null;
+            }
+
+            // Penilaian sudah dimuat sekali jalan.
+            $penilaian = $penilaianByKrs->get($krs->jadwal_kuliah_id);
             
             return [
                 'kode_mata_kuliah' => $mataKuliah->kode_mata_kuliah,
@@ -98,7 +104,7 @@ class KhsController extends Controller
                 'bobot' => $penilaian ? $this->hitungBobot($penilaian->nilai_akhir) : 0,
                 'mutu' => $penilaian ? ($this->hitungBobot($penilaian->nilai_akhir) * $mataKuliah->sks) : 0,
             ];
-        });
+        })->filter()->values();
 
         // Hitung IPS semester ini
         $totalSks = $krs->sum('sks');
@@ -135,14 +141,20 @@ class KhsController extends Controller
             ->whereIn('status', ['disetujui'])
             ->get();
 
-        $krs = $krsList->map(function($krs) {
-            $mataKuliah = $krs->jadwalKuliah->mataKuliah;
-            
-            // Get penilaian untuk KRS ini
-            $penilaian = Penilaian::where('mahasiswa_id', $krs->mahasiswa_id)
-                                 ->where('jadwal_kuliah_id', $krs->jadwal_kuliah_id)
-                                 ->where('periode_krs_id', $krs->periode_krs_id)
-                                 ->first();
+        // Preload penilaian sekali jalan (menghindari N+1).
+        $penilaianByKrs = Penilaian::where('mahasiswa_id', $mahasiswa->id)
+            ->where('periode_krs_id', $periodeKrs->id)
+            ->get()
+            ->keyBy('jadwal_kuliah_id');
+
+        $krs = $krsList->map(function($krs) use ($penilaianByKrs) {
+            $mataKuliah = $krs->jadwalKuliah?->mataKuliah;
+            if (! $mataKuliah) {
+                return null;
+            }
+
+            // Penilaian sudah dimuat sekali jalan.
+            $penilaian = $penilaianByKrs->get($krs->jadwal_kuliah_id);
             
             return [
                 'kode_mata_kuliah' => $mataKuliah->kode_mata_kuliah,
@@ -153,7 +165,7 @@ class KhsController extends Controller
                 'bobot' => $penilaian ? $this->hitungBobot($penilaian->nilai_akhir) : 0,
                 'mutu' => $penilaian ? ($this->hitungBobot($penilaian->nilai_akhir) * $mataKuliah->sks) : 0,
             ];
-        });
+        })->filter()->values();
 
         $totalSks = $krs->sum('sks');
         $totalMutu = $krs->sum('mutu');
@@ -228,22 +240,23 @@ class KhsController extends Controller
 
         $allKrs = $query->get();
 
+        // Preload penilaian sekali jalan (menghindari N+1).
+        $penilaianByKrs = Penilaian::where('mahasiswa_id', $mahasiswaId)
+            ->whereNotNull('nilai_akhir')
+            ->get()
+            ->keyBy(fn ($p) => $p->jadwal_kuliah_id.'|'.$p->periode_krs_id);
+
         $totalSks = 0;
         $totalMutu = 0;
 
         foreach ($allKrs as $krs) {
-            // Ambil penilaian dengan nilai akhir yang sudah terisi
-            $penilaian = Penilaian::where('mahasiswa_id', $krs->mahasiswa_id)
-                ->where('jadwal_kuliah_id', $krs->jadwal_kuliah_id)
-                ->where('periode_krs_id', $krs->periode_krs_id)
-                ->whereNotNull('nilai_akhir')
-                ->first();
+            $penilaian = $penilaianByKrs->get($krs->jadwal_kuliah_id.'|'.$krs->periode_krs_id);
 
             if (! $penilaian) {
                 continue;
             }
 
-            $sks = (int) ($krs->jadwalKuliah->mataKuliah->sks ?? 0);
+            $sks = (int) ($krs->jadwalKuliah?->mataKuliah?->sks ?? 0);
             $bobot = $this->hitungBobot($penilaian->nilai_akhir);
 
             $totalSks += $sks;

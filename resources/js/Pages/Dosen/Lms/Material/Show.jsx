@@ -106,6 +106,20 @@ export default function Show({ material, chapter, course }) {
                                     </video>
                                 ) : null}
 
+                                {material.type === 'video' && material.video_url ? (
+                                    <div className="border border-[#e5e5e5] bg-[#f4f4f5] p-4">
+                                        <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-black">Tautan Video</p>
+                                        <a
+                                            href={material.video_url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="inline-flex border border-black bg-black px-3 py-2 text-xs font-semibold uppercase tracking-widest text-white transition hover:bg-white hover:text-black"
+                                        >
+                                            Buka Video
+                                        </a>
+                                    </div>
+                                ) : null}
+
                                 {material.type === 'file' && material.file_path ? (
                                     <div className="border border-[#e5e5e5] bg-[#f4f4f5] p-4">
                                         <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-black">Lampiran Materi</p>

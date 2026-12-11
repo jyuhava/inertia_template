@@ -59,17 +59,6 @@ class Krs extends Model
     }
 
     /**
-     * Get the penilaian for this KRS
-     */
-    public function getPenilaianAttribute()
-    {
-        return Penilaian::where('mahasiswa_id', $this->mahasiswa_id)
-                       ->where('jadwal_kuliah_id', $this->jadwal_kuliah_id)
-                       ->where('periode_krs_id', $this->periode_krs_id)
-                       ->first();
-    }
-
-    /**
      * Relasi ke User (admin yang approve)
      */
     public function approvedBy(): BelongsTo

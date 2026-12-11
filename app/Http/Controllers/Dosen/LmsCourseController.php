@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Dosen;
 
 use App\Http\Controllers\Controller;
 use App\Models\JadwalKuliah;
+use App\Models\Krs;
 use App\Models\LmsCourse;
+use App\Models\PeriodeKrs;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -12,7 +14,13 @@ class LmsCourseController extends Controller
 {
     public function index()
     {
-        $dosenId = auth()->user()->dosen->id;
+        $dosen = auth()->user()->dosen;
+        if (! $dosen) {
+            return redirect('/')->with('error', 'Data dosen tidak ditemukan.');
+        }
+
+        $dosenId = $dosen->id;
+        $periodeAktif = PeriodeKrs::aktif()->first();
 
         // Get schedules for this dosen, with their LMS course if it exists
         $schedules = JadwalKuliah::where('dosen_id', $dosenId)
@@ -20,7 +28,19 @@ class LmsCourseController extends Controller
             //->whereHas('semester.tahunAjaran', function($q) {
             //  $q->where('status', 'aktif');
             //})
-            ->get();
+            ->get()
+            ->map(function ($jadwal) use ($periodeAktif) {
+                $query = Krs::where('jadwal_kuliah_id', $jadwal->id)
+                    ->whereIn('status', ['diambil', 'disetujui']);
+
+                if ($periodeAktif) {
+                    $query->where('periode_krs_id', $periodeAktif->id);
+                }
+
+                $jadwal->jumlah_mahasiswa_aktual = $query->count();
+
+                return $jadwal;
+            });
 
         return Inertia::render('Dosen/Lms/Index', [
             'schedules' => $schedules
@@ -34,8 +54,13 @@ class LmsCourseController extends Controller
         ]);
 
         // Ensure Dosen owns this schedule
+        $dosen = auth()->user()->dosen;
+        if (! $dosen) {
+            return redirect('/')->with('error', 'Data dosen tidak ditemukan.');
+        }
+
         $schedule = JadwalKuliah::where('id', $request->jadwal_kuliah_id)
-            ->where('dosen_id', auth()->user()->dosen->id)
+            ->where('dosen_id', $dosen->id)
             ->firstOrFail();
 
         $course = LmsCourse::firstOrCreate(
@@ -49,12 +74,14 @@ class LmsCourseController extends Controller
     public function show(LmsCourse $lmsCourse)
     {
         // Authorization check
-        if ($lmsCourse->jadwalKuliah->dosen_id !== auth()->user()->dosen->id) {
+        $dosen = auth()->user()->dosen;
+        if (! $dosen || $lmsCourse->jadwalKuliah?->dosen_id !== $dosen->id) {
             abort(403);
         }
 
         $lmsCourse->load([
             'jadwalKuliah.mataKuliah',
+            'jadwalKuliah.dosen',
             'chapters.materials',
             'chapters.assignments',
             'chapters.forums' => function ($query) {

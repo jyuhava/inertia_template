@@ -14,6 +14,7 @@ class LmsAssignment extends Model
     protected $casts = [
         'deadline' => 'datetime',
         'bobot_komponen' => 'decimal:2',
+        'description' => \App\Casts\SanitizedHtml::class,
     ];
 
     public function chapter()

@@ -84,7 +84,7 @@ export default function Index({ mahasiswa, periodeKrs, ipk }) {
                                 >
                                     <div>
                                         <h4 className="text-sm font-bold text-neutral-900">
-                                            {periode.semester?.nama_semester} {periode.tahun_ajaran?.tahun_mulai}/{periode.tahun_ajaran?.tahun_selesai}
+                                            {periode.semester?.nama_semester} {periode.tahun_ajaran?.nama_tahun_ajaran}
                                         </h4>
                                         <p className="text-xs text-neutral-500 mt-0.5">{periode.nama_periode}</p>
                                     </div>

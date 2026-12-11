@@ -35,10 +35,8 @@ export default function CetakDetail({ mahasiswa, jadwalKuliah, periodeKrs, absen
         return tanggalCetak;
     }, [tanggalCetak]);
 
-    const semesterName = periodeKrs?.semester?.nama_semester || periodeKrs?.semester?.nama || 'Semester';
-    const tahunMulai = periodeKrs?.tahun_ajaran?.tahun_mulai || periodeKrs?.tahunAjaran?.tahun_mulai || '';
-    const tahunSelesai = periodeKrs?.tahun_ajaran?.tahun_selesai || periodeKrs?.tahunAjaran?.tahun_selesai || '';
-    const tahunLabel = tahunMulai && tahunSelesai ? `${tahunMulai}/${tahunSelesai}` : (periodeKrs?.tahunAjaran?.tahun || periodeKrs?.tahun_ajaran?.tahun || '-');
+    const semesterName = periodeKrs?.semester?.nama_semester || 'Semester';
+    const tahunLabel = periodeKrs?.tahun_ajaran?.nama_tahun_ajaran || periodeKrs?.tahunAjaran?.nama_tahun_ajaran || '-';
 
     // QR verification payload
     const qrVerificationPayload = useMemo(() => {

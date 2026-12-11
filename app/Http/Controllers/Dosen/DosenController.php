@@ -24,7 +24,7 @@ class DosenController extends Controller
         $dosen = Dosen::where('user_id', $user->id)->first();
 
         if (!$dosen) {
-            return redirect()->route('dashboard')->with('error', 'Data dosen tidak ditemukan.');
+            return redirect('/')->with('error', 'Data dosen tidak ditemukan.');
         }
 
         $periodeAktif = PeriodeKrs::aktif()
@@ -46,21 +46,15 @@ class DosenController extends Controller
 
         if ($periodeAktif) {
             $jadwalKuliahs = JadwalKuliah::with(['mataKuliah', 'semester', 'lmsCourse'])
+                ->withCount(['krs as jumlah_mahasiswa_aktual' => function ($query) use ($periodeAktif) {
+                    $query->where('periode_krs_id', $periodeAktif->id)->where('status', 'disetujui');
+                }])
                 ->where('dosen_id', $dosen->id)
                 ->where('semester_id', $periodeAktif->semester_id)
                 ->aktif()
                 ->orderBy('hari')
                 ->orderBy('jam_mulai')
-                ->get()
-                ->map(function ($jadwal) use ($periodeAktif) {
-                    $jumlahMahasiswa = Krs::where('jadwal_kuliah_id', $jadwal->id)
-                        ->where('periode_krs_id', $periodeAktif->id)
-                        ->where('status', 'disetujui')
-                        ->count();
-
-                    $jadwal->jumlah_mahasiswa_aktual = $jumlahMahasiswa;
-                    return $jadwal;
-                });
+                ->get();
 
             $jadwalIds = $jadwalKuliahs->pluck('id');
             $hariIni = Str::ucfirst(now()->locale('id')->dayName);
@@ -130,7 +124,7 @@ class DosenController extends Controller
             ],
             'periodeAktif' => $periodeAktif ? [
                 'nama' => $periodeAktif->nama_periode,
-                'tahun_ajaran' => $periodeAktif->tahunAjaran?->tahun,
+                'tahun_ajaran' => $periodeAktif->tahunAjaran?->nama_tahun_ajaran,
                 'semester' => $periodeAktif->semester?->nama_semester,
                 'tanggal_mulai' => $periodeAktif->tanggal_mulai?->format('d M Y'),
                 'tanggal_selesai' => $periodeAktif->tanggal_selesai?->format('d M Y'),
@@ -151,7 +145,7 @@ class DosenController extends Controller
         $dosen = Dosen::where('user_id', $user->id)->first();
 
         if (!$dosen) {
-            return redirect()->route('dashboard')->with('error', 'Data dosen tidak ditemukan.');
+            return redirect('/')->with('error', 'Data dosen tidak ditemukan.');
         }
 
         // Get periode KRS yang aktif
@@ -160,21 +154,15 @@ class DosenController extends Controller
         $jadwalKuliahs = [];
         if ($periodeAktif) {
             $jadwalKuliahs = JadwalKuliah::with(['mataKuliah', 'semester'])
+                ->withCount(['krs as jumlah_mahasiswa_aktual' => function ($query) use ($periodeAktif) {
+                    $query->where('periode_krs_id', $periodeAktif->id)->whereIn('status', ['disetujui']);
+                }])
                 ->where('dosen_id', $dosen->id)
                 ->where('semester_id', $periodeAktif->semester_id)
                 ->aktif()
                 ->orderBy('hari')
                 ->orderBy('jam_mulai')
-                ->get()
-                ->map(function ($jadwal) use ($periodeAktif) {
-                    $jumlahMahasiswa = Krs::where('jadwal_kuliah_id', $jadwal->id)
-                        ->where('periode_krs_id', $periodeAktif->id)
-                        ->whereIn('status', ['disetujui'])
-                        ->count();
-                    
-                    $jadwal->jumlah_mahasiswa_aktual = $jumlahMahasiswa;
-                    return $jadwal;
-                });
+                ->get();
         }
 
         return Inertia::render('Dosen/Jadwal/Index', [
@@ -209,17 +197,23 @@ class DosenController extends Controller
             ->where('jadwal_kuliah_id', $jadwalKuliah->id)
             ->where('periode_krs_id', $periodeAktif->id)
             ->disetujui()
+            ->get();
+
+        $penilaianByMahasiswa = Penilaian::where('jadwal_kuliah_id', $jadwalKuliah->id)
+            ->where('periode_krs_id', $periodeAktif->id)
             ->get()
-            ->map(function ($krs) use ($jadwalKuliah, $periodeAktif) {
-                // Get penilaian jika ada
-                $penilaian = Penilaian::where('mahasiswa_id', $krs->mahasiswa_id)
-                    ->where('jadwal_kuliah_id', $jadwalKuliah->id)
-                    ->where('periode_krs_id', $periodeAktif->id)
-                    ->first();
-                
-                $krs->mahasiswa->penilaian = $penilaian;
-                return $krs->mahasiswa;
-            });
+            ->keyBy('mahasiswa_id');
+
+        $mahasiswas = $mahasiswas->map(function ($krs) use ($penilaianByMahasiswa) {
+                $mahasiswa = $krs->mahasiswa;
+                if (! $mahasiswa) {
+                    return null;
+                }
+
+                // Penilaian sudah dimuat sekali jalan.
+                $mahasiswa->penilaian = $penilaianByMahasiswa->get($krs->mahasiswa_id);
+                return $mahasiswa;
+            })->filter()->values();
 
         $jadwalKuliah->load(['mataKuliah', 'semester']);
 
@@ -256,18 +250,30 @@ class DosenController extends Controller
             ->where('jadwal_kuliah_id', $jadwalKuliah->id)
             ->where('periode_krs_id', $periodeAktif->id)
             ->whereIn('status', ['disetujui'])
+            ->get();
+
+        $penilaianByMahasiswa = Penilaian::where('jadwal_kuliah_id', $jadwalKuliah->id)
+            ->where('periode_krs_id', $periodeAktif->id)
             ->get()
-            ->map(function ($krs) use ($jadwalKuliah, $periodeAktif) {
-                // Get atau buat penilaian
-                $penilaian = Penilaian::firstOrCreate([
-                    'mahasiswa_id' => $krs->mahasiswa_id,
-                    'jadwal_kuliah_id' => $jadwalKuliah->id,
-                    'periode_krs_id' => $periodeAktif->id,
-                ]);
+            ->keyBy('mahasiswa_id');
+
+        $mahasiswas = $mahasiswas->map(function ($krs) use ($penilaianByMahasiswa, $jadwalKuliah, $periodeAktif) {
+                $mahasiswa = $krs->mahasiswa;
+                if (! $mahasiswa) {
+                    return null;
+                }
+
+                // Buat penilaian hanya bila belum ada (biasanya sudah dimuat).
+                $penilaian = $penilaianByMahasiswa->get($krs->mahasiswa_id)
+                    ?? Penilaian::firstOrCreate([
+                        'mahasiswa_id' => $krs->mahasiswa_id,
+                        'jadwal_kuliah_id' => $jadwalKuliah->id,
+                        'periode_krs_id' => $periodeAktif->id,
+                    ]);
                 
-                $krs->mahasiswa->penilaian = $penilaian;
-                return $krs->mahasiswa;
-            });
+                $mahasiswa->penilaian = $penilaian;
+                return $mahasiswa;
+            })->filter()->values();
 
         $jadwalKuliah->load(['mataKuliah', 'semester']);
 

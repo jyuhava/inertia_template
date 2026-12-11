@@ -51,8 +51,8 @@ class KrsEnrollmentController extends Controller
                     return [
                         'id' => $kelas->id,
                         'kode' => $kelas->nama_lengkap,
-                        'mata_kuliah' => $kelas->mataKuliah->nama_mata_kuliah,
-                        'sks' => $kelas->mataKuliah->sks,
+                        'mata_kuliah' => $kelas->mataKuliah?->nama_mata_kuliah ?? '-',
+                        'sks' => $kelas->mataKuliah?->sks ?? 0,
                         'kapasitas' => $kelas->kapasitas,
                         'terdaftar' => $kelas->jumlah_terdaftar,
                         'sisa' => $kelas->sisa_kapasitas,

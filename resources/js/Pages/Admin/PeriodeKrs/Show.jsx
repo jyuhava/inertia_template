@@ -119,7 +119,7 @@ export default function Show({ periodeKrs }) {
                             </DetailItem>
 
                             <DetailItem label="Tahun Ajaran">
-                                {periodeKrs.tahun_ajaran?.tahun_mulai} - {periodeKrs.tahun_ajaran?.tahun_selesai}
+                                {periodeKrs.tahun_ajaran?.nama_tahun_ajaran}
                             </DetailItem>
 
                             <DetailItem label="Semester">

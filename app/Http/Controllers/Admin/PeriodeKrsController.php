@@ -58,7 +58,7 @@ class PeriodeKrsController extends Controller
             'keterangan' => 'nullable|string',
         ]);
 
-        PeriodeKrs::create($request->all());
+        PeriodeKrs::create($request->validated());
 
         return redirect()->route('admin.periode-krs.index')
             ->with('message', 'Periode KRS berhasil ditambahkan.');
@@ -111,7 +111,7 @@ class PeriodeKrsController extends Controller
             'keterangan' => 'nullable|string',
         ]);
 
-        $periodeKrs->update($request->all());
+        $periodeKrs->update($request->validated());
 
         return redirect()->route('admin.periode-krs.index')
             ->with('message', 'Periode KRS berhasil diperbarui.');

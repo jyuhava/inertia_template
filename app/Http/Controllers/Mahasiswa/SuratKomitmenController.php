@@ -12,7 +12,11 @@ class SuratKomitmenController extends Controller
     public function index()
     {
         $mahasiswa = auth()->user()->mahasiswa;
-        
+
+        if (! $mahasiswa) {
+            return redirect('/')->with('error', 'Data mahasiswa tidak ditemukan.');
+        }
+
         return Inertia::render('Mahasiswa/SuratKomitmen/Index', [
             'mahasiswa' => $mahasiswa,
             'hasUploaded' => $mahasiswa->hasUploadedKomitmen(),

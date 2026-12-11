@@ -144,11 +144,11 @@ class DashboardController extends Controller
             ->map(function ($krs) {
                 return [
                     'id' => $krs->id,
-                    'mahasiswa' => $krs->mahasiswa->nama_lengkap,
-                    'nim' => $krs->mahasiswa->nim,
-                    'mata_kuliah' => $krs->jadwalKuliah->mataKuliah->nama_mata_kuliah,
+                    'mahasiswa' => $krs->mahasiswa?->nama_lengkap ?? '-',
+                    'nim' => $krs->mahasiswa?->nim ?? '-',
+                    'mata_kuliah' => $krs->jadwalKuliah?->mataKuliah?->nama_mata_kuliah ?? '-',
                     'status' => $krs->status,
-                    'tanggal' => $krs->tanggal_approval->format('d/m/Y H:i'),
+                    'tanggal' => $krs->tanggal_approval?->format('d/m/Y H:i') ?? '-',
                     'approved_by' => $krs->approvedBy ? $krs->approvedBy->name : null,
                 ];
             });
@@ -162,11 +162,11 @@ class DashboardController extends Controller
             ->get()
             ->map(function ($jadwal) {
                 return [
-                    'mata_kuliah' => $jadwal->mataKuliah->nama_mata_kuliah,
-                    'dosen' => $jadwal->dosen->nama_lengkap,
+                    'mata_kuliah' => $jadwal->mataKuliah?->nama_mata_kuliah ?? '-',
+                    'dosen' => $jadwal->dosen?->nama_lengkap ?? '-',
                     'waktu' => ($jadwal->jam_mulai?->format('H:i') ?? '-').' - '.($jadwal->jam_selesai?->format('H:i') ?? '-'),
                     'ruangan' => $jadwal->ruangan,
-                    'semester' => $jadwal->semester->nama_semester,
+                    'semester' => $jadwal->semester?->nama_semester ?? '-',
                 ];
             });
 
@@ -207,16 +207,29 @@ class DashboardController extends Controller
             ->filter(fn ($item) => $item['value'] > 0)
             ->values();
 
-        $penilaianPerMataKuliah = Penilaian::with(['jadwalKuliah.mataKuliah'])
+        // Agregasi di database, bukan menarik seluruh tabel ke memori.
+        $penilaianAgg = Penilaian::query()
+            ->selectRaw('jadwal_kuliah_id, COUNT(*) as jumlah, AVG(nilai_akhir) as rata_rata')
             ->whereNotNull('nilai_akhir')
             ->when($periodeAktif, fn ($q) => $q->where('periode_krs_id', $periodeAktif->id))
+            ->groupBy('jadwal_kuliah_id')
+            ->get();
+
+        $namaMkByJadwal = JadwalKuliah::with('mataKuliah')
+            ->whereIn('id', $penilaianAgg->pluck('jadwal_kuliah_id')->unique())
             ->get()
-            ->groupBy(fn ($penilaian) => $penilaian->jadwalKuliah?->mataKuliah?->nama_mata_kuliah ?? 'Tanpa MK')
-            ->map(function ($group) {
+            ->mapWithKeys(fn ($jadwal) => [$jadwal->id => $jadwal->mataKuliah?->nama_mata_kuliah ?? 'Tanpa MK']);
+
+        $penilaianPerMataKuliah = $penilaianAgg
+            ->groupBy(fn ($row) => $namaMkByJadwal[$row->jadwal_kuliah_id] ?? 'Tanpa MK')
+            ->map(function ($rows, $label) {
+                $total = (int) $rows->sum('jumlah');
+                $mutu = $rows->sum(fn ($row) => (float) $row->rata_rata * (int) $row->jumlah);
+
                 return [
-                    'label' => $group->keys()->first() ?: $group->first()->jadwalKuliah?->mataKuliah?->nama_mata_kuliah ?? 'Tanpa MK',
-                    'value' => $group->count(),
-                    'rata_rata' => round($group->avg('nilai_akhir') ?? 0, 2),
+                    'label' => $label,
+                    'value' => $total,
+                    'rata_rata' => $total > 0 ? round($mutu / $total, 2) : 0,
                 ];
             })
             ->sortByDesc('value')
@@ -240,19 +253,28 @@ class DashboardController extends Controller
             ? round((($absensiHadir + $absensiIzin + $absensiSakit) / $totalAbsensi) * 100, 1)
             : 0;
 
-        // Kehadiran per mata kuliah (top 5)
-        $kehadiranPerMataKuliah = Absensi::with(['jadwalKuliah.mataKuliah'])
+        // Kehadiran per mata kuliah (top 5) — agregasi di database.
+        $absensiAgg = Absensi::query()
+            ->selectRaw("jadwal_kuliah_id, COUNT(*) as total, SUM(CASE WHEN status = 'hadir' THEN 1 ELSE 0 END) as hadir, SUM(CASE WHEN status = 'izin' THEN 1 ELSE 0 END) as izin, SUM(CASE WHEN status = 'sakit' THEN 1 ELSE 0 END) as sakit")
             ->when($periodeAktif, fn ($q) => $q->where('periode_krs_id', $periodeAktif->id))
+            ->groupBy('jadwal_kuliah_id')
+            ->get();
+
+        $namaMkByJadwalAbsensi = JadwalKuliah::with('mataKuliah')
+            ->whereIn('id', $absensiAgg->pluck('jadwal_kuliah_id')->unique())
             ->get()
-            ->groupBy(fn ($absensi) => $absensi->jadwalKuliah?->mataKuliah?->nama_mata_kuliah ?? 'Tanpa MK')
-            ->map(function ($group) {
-                $total = $group->count();
-                $hadir = $group->where('status', 'hadir')->count();
-                $izin = $group->where('status', 'izin')->count();
-                $sakit = $group->where('status', 'sakit')->count();
+            ->mapWithKeys(fn ($jadwal) => [$jadwal->id => $jadwal->mataKuliah?->nama_mata_kuliah ?? 'Tanpa MK']);
+
+        $kehadiranPerMataKuliah = $absensiAgg
+            ->groupBy(fn ($row) => $namaMkByJadwalAbsensi[$row->jadwal_kuliah_id] ?? 'Tanpa MK')
+            ->map(function ($rows, $label) {
+                $total = (int) $rows->sum('total');
+                $hadir = (int) $rows->sum('hadir');
+                $izin = (int) $rows->sum('izin');
+                $sakit = (int) $rows->sum('sakit');
 
                 return [
-                    'label' => $group->first()->jadwalKuliah?->mataKuliah?->nama_mata_kuliah ?? 'Tanpa MK',
+                    'label' => $label,
                     'value' => $total,
                     'hadir' => $hadir,
                     'tingkat' => $total > 0 ? round((($hadir + $izin + $sakit) / $total) * 100, 1) : 0,
@@ -323,10 +345,10 @@ class DashboardController extends Controller
             ],
             'periodeAktif' => $periodeAktif ? [
                 'nama' => $periodeAktif->nama_periode,
-                'tahun_ajaran' => $periodeAktif->tahunAjaran->tahun,
-                'semester' => $periodeAktif->semester->nama_semester,
-                'tanggal_mulai' => $periodeAktif->tanggal_mulai->format('d/m/Y'),
-                'tanggal_selesai' => $periodeAktif->tanggal_selesai->format('d/m/Y'),
+                'tahun_ajaran' => $periodeAktif->tahunAjaran?->nama_tahun_ajaran,
+                'semester' => $periodeAktif->semester?->nama_semester,
+                'tanggal_mulai' => $periodeAktif->tanggal_mulai?->format('d/m/Y'),
+                'tanggal_selesai' => $periodeAktif->tanggal_selesai?->format('d/m/Y'),
             ] : null,
             'krsStatistics' => $krsStatistics,
             'mahasiswaByProdi' => $mahasiswaByProdi,

@@ -32,7 +32,9 @@ class LmsContentController extends Controller
     public function storeChapter(Request $request, LmsCourse $lmsCourse)
     {
         $request->validate(['title' => 'required|string|max:255']);
-        
+
+        $this->ensureDosenOwnsCourse($lmsCourse);
+
         $lmsCourse->chapters()->create([
             'title' => $request->title,
             'order' => $lmsCourse->chapters()->count() + 1
@@ -44,12 +46,17 @@ class LmsContentController extends Controller
     public function updateChapter(Request $request, LmsChapter $chapter)
     {
         $request->validate(['title' => 'required|string|max:255']);
+
+        $this->ensureDosenOwnsChapter($chapter);
+
         $chapter->update(['title' => $request->title]);
         return back();
     }
 
     public function deleteChapter(LmsChapter $chapter)
     {
+        $this->ensureDosenOwnsChapter($chapter);
+
         $chapter->delete();
         return back();
     }
@@ -273,6 +280,8 @@ class LmsContentController extends Controller
     public function createMaterial(LmsChapter $chapter)
     {
         $chapter->load('course');
+        $this->ensureDosenOwnsChapter($chapter);
+
         return Inertia::render('Dosen/Lms/Material/Create', [
             'chapter' => $chapter,
             'course' => $chapter->course
@@ -282,6 +291,8 @@ class LmsContentController extends Controller
     public function editMaterial(LmsMaterial $material)
     {
         $material->load(['chapter.course']);
+        $this->ensureDosenOwnsMaterial($material);
+
         return Inertia::render('Dosen/Lms/Material/Edit', [
             'material' => $material,
             'chapter' => $material->chapter,
@@ -311,12 +322,14 @@ class LmsContentController extends Controller
 
     public function storeMaterial(Request $request, LmsChapter $chapter)
     {
+        $this->ensureDosenOwnsChapter($chapter);
+
         $request->validate([
             'title' => 'required|string|max:255',
             'type' => 'required|in:text,file,video',
             'content' => 'nullable|string',
             'file' => 'nullable|file|max:10240', // 10MB
-            'video_url' => 'nullable|string', // Added for video link support if needed
+            'video_url' => 'nullable|string|max:2048', // Added for video link support if needed
         ]);
 
         $filePath = null;
@@ -339,6 +352,8 @@ class LmsContentController extends Controller
     public function generateMaterialDraft(Request $request, LmsChapter $chapter)
     {
         @set_time_limit(120);
+
+        $this->ensureDosenOwnsChapter($chapter);
 
         $validated = $request->validate([
             'prompt' => 'required|string|max:3000',
@@ -413,17 +428,21 @@ class LmsContentController extends Controller
 
     public function updateMaterial(Request $request, LmsMaterial $material)
     {
+        $this->ensureDosenOwnsMaterial($material);
+
         $request->validate([
             'title' => 'required|string|max:255',
             'type' => 'required|in:text,file,video',
             'content' => 'nullable|string',
             'file' => 'nullable|file|max:10240',
+            'video_url' => 'nullable|string|max:2048',
         ]);
 
         $data = [
             'title' => $request->title,
             'type' => $request->type,
             'content' => $request->content,
+            'video_url' => $request->video_url,
         ];
 
         if ($request->hasFile('file')) {
@@ -440,6 +459,8 @@ class LmsContentController extends Controller
 
     public function deleteMaterial(LmsMaterial $material)
     {
+        $this->ensureDosenOwnsMaterial($material);
+
         if ($material->file_path) {
             Storage::disk('public')->delete($material->file_path);
         }
@@ -488,6 +509,8 @@ class LmsContentController extends Controller
     public function createAssignment(LmsChapter $chapter)
     {
         $chapter->load('course');
+        $this->ensureDosenOwnsChapter($chapter);
+
         return Inertia::render('Dosen/Lms/Assignment/Create', [
             'chapter' => $chapter,
             'course' => $chapter->course
@@ -497,6 +520,8 @@ class LmsContentController extends Controller
     public function editAssignment(LmsAssignment $assignment)
     {
         $assignment->load(['chapter.course']);
+        $this->ensureDosenOwnsAssignment($assignment);
+
         return Inertia::render('Dosen/Lms/Assignment/Edit', [
             'assignment' => $assignment,
             'chapter' => $assignment->chapter,
@@ -506,6 +531,8 @@ class LmsContentController extends Controller
 
     public function storeAssignment(Request $request, LmsChapter $chapter)
     {
+        $this->ensureDosenOwnsChapter($chapter);
+
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
@@ -534,6 +561,8 @@ class LmsContentController extends Controller
 
     public function updateAssignment(Request $request, LmsAssignment $assignment)
     {
+        $this->ensureDosenOwnsAssignment($assignment);
+
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
@@ -629,11 +658,31 @@ class LmsContentController extends Controller
 
     public function deleteAssignment(LmsAssignment $assignment)
     {
+        $this->ensureDosenOwnsAssignment($assignment);
+
         if ($assignment->file_path) {
             Storage::disk('public')->delete($assignment->file_path);
         }
         $assignment->delete();
         return back();
+    }
+
+    private function ensureDosenOwnsChapter(LmsChapter $chapter): void
+    {
+        $chapter->loadMissing('course.jadwalKuliah');
+        $this->ensureDosenOwnsCourse($chapter->course);
+    }
+
+    private function ensureDosenOwnsMaterial(LmsMaterial $material): void
+    {
+        $material->loadMissing('chapter.course.jadwalKuliah');
+        $this->ensureDosenOwnsChapter($material->chapter);
+    }
+
+    private function ensureDosenOwnsAssignment(LmsAssignment $assignment): void
+    {
+        $assignment->loadMissing('chapter.course.jadwalKuliah');
+        $this->ensureDosenOwnsChapter($assignment->chapter);
     }
 
     private function ensureDosenOwnsCourse(LmsCourse $course): void

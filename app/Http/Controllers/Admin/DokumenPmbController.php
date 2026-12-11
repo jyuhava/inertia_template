@@ -69,7 +69,7 @@ class DokumenPmbController extends Controller
             'urutan' => 'required|integer|min:0',
         ]);
 
-        DokumenPmb::create($request->all());
+        DokumenPmb::create($request->validated());
 
         return redirect()->route('admin.dokumen-pmb.index')
             ->with('success', 'Dokumen PMB berhasil ditambahkan!');
@@ -125,7 +125,7 @@ class DokumenPmbController extends Controller
             'urutan' => 'required|integer|min:0',
         ]);
 
-        $dokumenPmb->update($request->all());
+        $dokumenPmb->update($request->validated());
 
         return redirect()->route('admin.dokumen-pmb.index')
             ->with('success', 'Dokumen PMB berhasil diperbarui!');

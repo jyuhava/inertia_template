@@ -44,7 +44,7 @@ class AbsensiController extends Controller
             ->map(function ($periode) {
                 return [
                     'id' => $periode->id,
-                    'label' => $periode->nama_periode ?? (($periode->tahunAjaran ? $periode->tahunAjaran->tahun : 'N/A') . ' - ' . ($periode->semester ? $periode->semester->nama : 'N/A')),
+                    'label' => $periode->nama_periode ?? (($periode->tahunAjaran ? $periode->tahunAjaran->nama_tahun_ajaran : 'N/A') . ' - ' . ($periode->semester ? $periode->semester->nama_semester : 'N/A')),
                     'is_active' => $periode->status === 'aktif'
                 ];
             });
@@ -65,8 +65,16 @@ class AbsensiController extends Controller
             ->where('mahasiswa_id', $mahasiswa->id)
             ->where('periode_krs_id', $periodeKrs->id)
             ->whereIn('status', ['disetujui', 'diambil'])
+            ->get();
+
+        // Preload semua absensi sekali jalan (menghindari N+1).
+        $absensiByJadwal = Absensi::where('mahasiswa_id', $mahasiswa->id)
+            ->where('periode_krs_id', $periodeKrs->id)
             ->get()
-            ->map(function ($krs) use ($mahasiswa, $periodeKrs) {
+            ->groupBy('jadwal_kuliah_id');
+
+        $krsList = $krsList
+            ->map(function ($krs) use ($mahasiswa, $periodeKrs, $absensiByJadwal) {
                 $jadwalKuliah = $krs->jadwalKuliah;
                 
                 // Skip if jadwalKuliah is null
@@ -75,10 +83,7 @@ class AbsensiController extends Controller
                 }
                 
                 // Get absensi data for this jadwal
-                $absensiData = Absensi::where('mahasiswa_id', $mahasiswa->id)
-                    ->where('jadwal_kuliah_id', $jadwalKuliah->id)
-                    ->where('periode_krs_id', $periodeKrs->id)
-                    ->get();
+                $absensiData = $absensiByJadwal->get($jadwalKuliah->id, collect());
                 
                 $totalPertemuan = $absensiData->count();
                 $hadir = $absensiData->where('status', 'hadir')->count();
@@ -127,8 +132,8 @@ class AbsensiController extends Controller
             ],
             'periodeKrs' => $periodeKrs ? [
                 'id' => $periodeKrs->id,
-                'tahun_ajaran' => $periodeKrs->tahunAjaran ? $periodeKrs->tahunAjaran->tahun : 'N/A',
-                'semester' => $periodeKrs->semester ? $periodeKrs->semester->nama : 'N/A'
+                'tahun_ajaran' => $periodeKrs->tahunAjaran ? $periodeKrs->tahunAjaran->nama_tahun_ajaran : 'N/A',
+                'semester' => $periodeKrs->semester ? $periodeKrs->semester->nama_semester : 'N/A'
             ] : null,
             'periodeKrsList' => $periodeKrsList,
             'krsList' => $krsList,
@@ -225,7 +230,7 @@ class AbsensiController extends Controller
                 'nama_mata_kuliah' => $jadwalKuliah->mataKuliah ? $jadwalKuliah->mataKuliah->nama_mata_kuliah : '-',
                 'sks' => $jadwalKuliah->mataKuliah ? $jadwalKuliah->mataKuliah->sks : 0,
                 'dosen' => $jadwalKuliah->dosen ? $jadwalKuliah->dosen->nama_lengkap : '-',
-                'semester' => $jadwalKuliah->semester ? $jadwalKuliah->semester->nama : '-',
+                'semester' => $jadwalKuliah->semester ? $jadwalKuliah->semester->nama_semester : '-',
                 'hari' => $jadwalKuliah->hari,
                 'jam_mulai' => $jadwalKuliah->jam_mulai ? Carbon::parse($jadwalKuliah->jam_mulai)->format('H:i') : '-',
                 'jam_selesai' => $jadwalKuliah->jam_selesai ? Carbon::parse($jadwalKuliah->jam_selesai)->format('H:i') : '-',
@@ -233,8 +238,8 @@ class AbsensiController extends Controller
             ],
             'periodeKrs' => [
                 'id' => $periodeKrs->id,
-                'tahun_ajaran' => $periodeKrs->tahunAjaran ? $periodeKrs->tahunAjaran->tahun : 'N/A',
-                'semester' => $periodeKrs->semester ? $periodeKrs->semester->nama : 'N/A'
+                'tahun_ajaran' => $periodeKrs->tahunAjaran ? $periodeKrs->tahunAjaran->nama_tahun_ajaran : 'N/A',
+                'semester' => $periodeKrs->semester ? $periodeKrs->semester->nama_semester : 'N/A'
             ],
             'absensiList' => $absensiList,
             'statistik' => $statistik
@@ -276,7 +281,7 @@ class AbsensiController extends Controller
         }
 
         if (!$periodeKrs) {
-            return redirect()->route('absensi.index')->with('error', 'Periode KRS tidak ditemukan');
+            return redirect()->route('mahasiswa.absensi.index')->with('error', 'Periode KRS tidak ditemukan');
         }
 
         $krsList = Krs::with([
@@ -287,15 +292,20 @@ class AbsensiController extends Controller
         ->where('mahasiswa_id', $mahasiswa->id)
         ->where('periode_krs_id', $periodeKrs->id)
         ->whereIn('status', ['disetujui', 'diambil'])
-        ->get()
-        ->map(function ($krs) use ($mahasiswa, $periodeKrs) {
+        ->get();
+
+        // Preload semua absensi sekali jalan (menghindari N+1).
+        $absensiByJadwal = Absensi::where('mahasiswa_id', $mahasiswa->id)
+            ->where('periode_krs_id', $periodeKrs->id)
+            ->get()
+            ->groupBy('jadwal_kuliah_id');
+
+        $krsList = $krsList
+            ->map(function ($krs) use ($mahasiswa, $periodeKrs, $absensiByJadwal) {
             $jadwalKuliah = $krs->jadwalKuliah;
             if (!$jadwalKuliah) return null;
 
-            $absensiData = Absensi::where('mahasiswa_id', $mahasiswa->id)
-                ->where('jadwal_kuliah_id', $jadwalKuliah->id)
-                ->where('periode_krs_id', $periodeKrs->id)
-                ->get();
+            $absensiData = $absensiByJadwal->get($jadwalKuliah->id, collect());
 
             $totalPertemuan = $absensiData->count();
             $hadir = $absensiData->where('status', 'hadir')->count();
@@ -372,7 +382,7 @@ class AbsensiController extends Controller
         }
 
         if (!$periodeKrs) {
-            return redirect()->route('absensi.index')->with('error', 'Periode KRS tidak ditemukan');
+            return redirect()->route('mahasiswa.absensi.index')->with('error', 'Periode KRS tidak ditemukan');
         }
 
         $krs = Krs::where('mahasiswa_id', $mahasiswa->id)
@@ -382,7 +392,7 @@ class AbsensiController extends Controller
             ->first();
 
         if (!$krs) {
-            return redirect()->route('absensi.index')->with('error', 'Anda tidak terdaftar di mata kuliah ini');
+            return redirect()->route('mahasiswa.absensi.index')->with('error', 'Anda tidak terdaftar di mata kuliah ini');
         }
 
         $jadwalKuliah->load(['mataKuliah', 'dosen', 'semester']);
@@ -427,7 +437,7 @@ class AbsensiController extends Controller
                 'nama_mata_kuliah' => $jadwalKuliah->mataKuliah ? $jadwalKuliah->mataKuliah->nama_mata_kuliah : '-',
                 'sks' => $jadwalKuliah->mataKuliah ? $jadwalKuliah->mataKuliah->sks : 0,
                 'dosen' => $jadwalKuliah->dosen ? $jadwalKuliah->dosen->nama_lengkap : '-',
-                'semester' => $jadwalKuliah->semester ? $jadwalKuliah->semester->nama : '-',
+                'semester' => $jadwalKuliah->semester ? $jadwalKuliah->semester->nama_semester : '-',
                 'hari' => $jadwalKuliah->hari,
                 'jam_mulai' => $jadwalKuliah->jam_mulai ? Carbon::parse($jadwalKuliah->jam_mulai)->format('H:i') : '-',
                 'jam_selesai' => $jadwalKuliah->jam_selesai ? Carbon::parse($jadwalKuliah->jam_selesai)->format('H:i') : '-',

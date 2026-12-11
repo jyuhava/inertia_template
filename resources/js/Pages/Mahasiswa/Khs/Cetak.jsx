@@ -147,7 +147,7 @@ export default function Cetak({ mahasiswa, periodeKrs, krs, ips, ipk, totalSks, 
                         KARTU HASIL STUDI (KHS)
                     </h2>
                     <p className="text-xs sm:text-sm font-semibold text-neutral-800 uppercase tracking-wide mt-1">
-                        SEMESTER {periodeKrs.semester?.nama_semester?.toUpperCase()} TAHUN AKADEMIK {periodeKrs.tahun_ajaran?.tahun_mulai}/{periodeKrs.tahun_ajaran?.tahun_selesai}
+                        SEMESTER {periodeKrs.semester?.nama_semester?.toUpperCase()} TAHUN AKADEMIK {periodeKrs.tahun_ajaran?.nama_tahun_ajaran}
                     </p>
                 </div>
 
@@ -186,7 +186,7 @@ export default function Cetak({ mahasiswa, periodeKrs, krs, ips, ipk, totalSks, 
                             <div className="flex">
                                 <span className="w-28 text-neutral-600 font-medium">Tahun Ajaran</span>
                                 <span className="mr-2 font-bold">:</span>
-                                <span className="font-medium text-neutral-900">{periodeKrs.tahun_ajaran?.tahun_mulai}/{periodeKrs.tahun_ajaran?.tahun_selesai}</span>
+                                <span className="font-medium text-neutral-900">{periodeKrs.tahun_ajaran?.nama_tahun_ajaran}</span>
                             </div>
                             <div className="flex">
                                 <span className="w-28 text-neutral-600 font-medium">Angkatan</span>

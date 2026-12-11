@@ -13,6 +13,7 @@ class LmsAssignmentSubmission extends Model
     protected $casts = [
         'submitted_at' => 'datetime',
         'grade' => 'decimal:2',
+        'notes' => \App\Casts\SanitizedHtml::class,
     ];
 
     public function mahasiswa()

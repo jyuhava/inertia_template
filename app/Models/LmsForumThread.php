@@ -15,6 +15,7 @@ class LmsForumThread extends Model
         'is_pinned' => 'boolean',
         'is_locked' => 'boolean',
         'last_activity_at' => 'datetime',
+        'content' => \App\Casts\SanitizedHtml::class,
     ];
 
     public function forum()

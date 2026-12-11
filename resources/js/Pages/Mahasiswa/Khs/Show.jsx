@@ -75,8 +75,8 @@ function EmptyState({ icon, title, description }) {
 
 export default function Show({ mahasiswa, periodeKrs, krs, ips, ipk, totalSks, totalMutu }) {
     return (
-        <AdminLayout title={`KHS - ${periodeKrs.semester?.nama_semester} ${periodeKrs.tahun_ajaran?.tahun_mulai}/${periodeKrs.tahun_ajaran?.tahun_selesai}`}>
-            <Head title={`KHS - ${periodeKrs.semester?.nama_semester} ${periodeKrs.tahun_ajaran?.tahun_mulai}/${periodeKrs.tahun_ajaran?.tahun_selesai}`} />
+        <AdminLayout title={`KHS - ${periodeKrs.semester?.nama_semester} ${periodeKrs.tahun_ajaran?.nama_tahun_ajaran}`}>
+            <Head title={`KHS - ${periodeKrs.semester?.nama_semester} ${periodeKrs.tahun_ajaran?.nama_tahun_ajaran}`} />
 
             <div className="space-y-6">
                 <Box variant="black" className="relative overflow-hidden">
@@ -85,7 +85,7 @@ export default function Show({ mahasiswa, periodeKrs, krs, ips, ipk, totalSks, t
                         <div>
                             <p className="text-xs font-bold uppercase tracking-widest text-white/75">Kartu Hasil Studi</p>
                             <h1 className="mt-2 text-2xl font-bold md:text-3xl">
-                                {periodeKrs.semester?.nama_semester} {periodeKrs.tahun_ajaran?.tahun_mulai}/{periodeKrs.tahun_ajaran?.tahun_selesai}
+                                {periodeKrs.semester?.nama_semester} {periodeKrs.tahun_ajaran?.nama_tahun_ajaran}
                             </h1>
                             <p className="mt-1 text-sm text-white/85">{periodeKrs.nama_periode}</p>
                         </div>

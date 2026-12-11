@@ -228,7 +228,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
         Route::post('programs/{program}/reopen', [\App\Http\Controllers\Admin\Lpm\ProgramController::class, 'reopen'])->name('programs.reopen');
         Route::post('programs/{program}/finalize', [\App\Http\Controllers\Admin\Lpm\ProgramController::class, 'finalize'])->name('programs.finalize');
         Route::get('programs/{program}/template', [\App\Http\Controllers\Admin\Lpm\ProgramController::class, 'downloadTemplate'])->name('programs.download-template');
-        Route::resource('programs', \App\Http\Controllers\Admin\Lpm\ProgramController::class);
+        Route::resource('programs', \App\Http\Controllers\Admin\Lpm\ProgramController::class)->except(['show']);
 
         Route::post('proposals/{proposal}/verify-approve', [\App\Http\Controllers\Admin\Lpm\ProposalController::class, 'verifyApprove'])->name('proposals.verify-approve');
         Route::post('proposals/{proposal}/verify-return', [\App\Http\Controllers\Admin\Lpm\ProposalController::class, 'verifyReturn'])->name('proposals.verify-return');

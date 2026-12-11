@@ -24,10 +24,8 @@ export default function Print({ periodeAktif, krsData, mahasiswa }) {
         });
     }, []);
 
-    const semesterName = periodeAktif?.semester?.nama_semester || periodeAktif?.semester?.nama || 'Semester';
-    const tahunMulai = periodeAktif?.tahun_ajaran?.tahun_mulai || periodeAktif?.tahunAjaran?.tahun_mulai || '';
-    const tahunSelesai = periodeAktif?.tahun_ajaran?.tahun_selesai || periodeAktif?.tahunAjaran?.tahun_selesai || '';
-    const tahunLabel = tahunMulai && tahunSelesai ? `${tahunMulai}/${tahunSelesai}` : (periodeAktif?.tahunAjaran?.tahun || periodeAktif?.tahun_ajaran?.tahun || '-');
+    const semesterName = periodeAktif?.semester?.nama_semester || 'Semester';
+    const tahunLabel = periodeAktif?.tahun_ajaran?.nama_tahun_ajaran || periodeAktif?.tahunAjaran?.nama_tahun_ajaran || '-';
 
     // QR verification payload
     const qrVerificationPayload = useMemo(() => {

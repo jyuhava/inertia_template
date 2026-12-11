@@ -145,7 +145,10 @@ class AbsensiController extends Controller
      */
     public function updateAbsensi(Request $request, JadwalKuliah $jadwalKuliah)
     {
-        \Log::info('Update Absensi Request Data:', $request->all());
+        \Log::info('Update Absensi Request', [
+            'user_id' => auth()->id(),
+            'jadwal_kuliah_id' => $jadwalKuliah->id,
+        ]);
         
         $user = auth()->user();
         $dosen = Dosen::where('user_id', $user->id)->first();
@@ -319,43 +322,33 @@ class AbsensiController extends Controller
         }
 
         // Get mahasiswa yang mengambil kelas ini
+        // Agregasi statistik absensi sekali jalan (menghindari 5 query per mahasiswa).
+        $absensiStats = Absensi::where('jadwal_kuliah_id', $jadwalKuliah->id)
+            ->where('periode_krs_id', $periodeAktif->id)
+            ->selectRaw("mahasiswa_id, COUNT(*) as total, SUM(CASE WHEN status = 'hadir' THEN 1 ELSE 0 END) as hadir, SUM(CASE WHEN status = 'tidak_hadir' THEN 1 ELSE 0 END) as tidak_hadir, SUM(CASE WHEN status = 'izin' THEN 1 ELSE 0 END) as izin, SUM(CASE WHEN status = 'sakit' THEN 1 ELSE 0 END) as sakit")
+            ->groupBy('mahasiswa_id')
+            ->get()
+            ->keyBy('mahasiswa_id');
+
         $mahasiswas = Krs::with(['mahasiswa.prodi'])
             ->where('jadwal_kuliah_id', $jadwalKuliah->id)
             ->where('periode_krs_id', $periodeAktif->id)
             ->whereIn('status', ['disetujui'])
             ->get()
-            ->map(function ($krs) use ($periodeAktif, $jadwalKuliah) {
+            ->map(function ($krs) use ($absensiStats) {
                 $mahasiswa = $krs->mahasiswa;
-                
-                // Hitung statistik absensi
-                $totalPertemuan = Absensi::where('jadwal_kuliah_id', $jadwalKuliah->id)
-                    ->where('mahasiswa_id', $mahasiswa->id)
-                    ->where('periode_krs_id', $periodeAktif->id)
-                    ->count();
 
-                $hadir = Absensi::where('jadwal_kuliah_id', $jadwalKuliah->id)
-                    ->where('mahasiswa_id', $mahasiswa->id)
-                    ->where('periode_krs_id', $periodeAktif->id)
-                    ->where('status', 'hadir')
-                    ->count();
+                if (! $mahasiswa) {
+                    return null;
+                }
 
-                $tidak_hadir = Absensi::where('jadwal_kuliah_id', $jadwalKuliah->id)
-                    ->where('mahasiswa_id', $mahasiswa->id)
-                    ->where('periode_krs_id', $periodeAktif->id)
-                    ->where('status', 'tidak_hadir')
-                    ->count();
-
-                $izin = Absensi::where('jadwal_kuliah_id', $jadwalKuliah->id)
-                    ->where('mahasiswa_id', $mahasiswa->id)
-                    ->where('periode_krs_id', $periodeAktif->id)
-                    ->where('status', 'izin')
-                    ->count();
-
-                $sakit = Absensi::where('jadwal_kuliah_id', $jadwalKuliah->id)
-                    ->where('mahasiswa_id', $mahasiswa->id)
-                    ->where('periode_krs_id', $periodeAktif->id)
-                    ->where('status', 'sakit')
-                    ->count();
+                // Statistik absensi dari agregasi yang sudah dimuat.
+                $stats = $absensiStats->get($mahasiswa->id);
+                $totalPertemuan = (int) ($stats->total ?? 0);
+                $hadir = (int) ($stats->hadir ?? 0);
+                $tidak_hadir = (int) ($stats->tidak_hadir ?? 0);
+                $izin = (int) ($stats->izin ?? 0);
+                $sakit = (int) ($stats->sakit ?? 0);
 
                 $persentase = $totalPertemuan > 0 ? round(($hadir / $totalPertemuan) * 100, 1) : 0;
 
@@ -372,7 +365,7 @@ class AbsensiController extends Controller
                 $mahasiswa->nama = $mahasiswa->nama_lengkap;
 
                 return $mahasiswa;
-            });
+            })->filter()->values();
 
         $jadwalKuliah->load(['mataKuliah', 'semester']);
 

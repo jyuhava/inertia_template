@@ -219,7 +219,7 @@ export default function Index({ krsData = {}, filters = {}, periodeKrsList = [],
                                 <option value="">Pilih Periode</option>
                                 {periodeKrsList.map(periode => (
                                     <option key={periode.id} value={periode.id}>
-                                        {periode.nama_periode} - {periode.tahun_ajaran.tahun} {periode.semester.nama_semester}
+                                        {periode.nama_periode} - {periode.tahun_ajaran.nama_tahun_ajaran} {periode.semester.nama_semester}
                                     </option>
                                 ))}
                             </select>
