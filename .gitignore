@@ -21,6 +21,8 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+vite.log
+_tmp_*.php
 /auth.json
 /.fleet
 /.idea

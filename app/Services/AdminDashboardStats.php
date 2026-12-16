@@ -162,11 +162,11 @@ class AdminDashboardStats
             ->get()
             ->map(fn ($krs) => [
                 'id' => $krs->id,
-                'mahasiswa' => $krs->mahasiswa->nama_lengkap,
-                'nim' => $krs->mahasiswa->nim,
-                'mata_kuliah' => $krs->jadwalKuliah->mataKuliah->nama_mata_kuliah,
+                'mahasiswa' => $krs->mahasiswa?->nama_lengkap ?? '-',
+                'nim' => $krs->mahasiswa?->nim ?? '-',
+                'mata_kuliah' => $krs->jadwalKuliah?->mataKuliah?->nama_mata_kuliah ?? '-',
                 'status' => $krs->status,
-                'tanggal' => $krs->tanggal_approval->format('d/m/Y H:i'),
+                'tanggal' => $krs->tanggal_approval?->format('d/m/Y H:i') ?? '-',
                 'approved_by' => $krs->approvedBy ? $krs->approvedBy->name : null,
             ]);
 
@@ -178,11 +178,11 @@ class AdminDashboardStats
             ->limit(5)
             ->get()
             ->map(fn ($jadwal) => [
-                'mata_kuliah' => $jadwal->mataKuliah->nama_mata_kuliah,
-                'dosen' => $jadwal->dosen->nama_lengkap,
+                'mata_kuliah' => $jadwal->mataKuliah?->nama_mata_kuliah ?? '-',
+                'dosen' => $jadwal->dosen?->nama_lengkap ?? '-',
                 'waktu' => ($jadwal->jam_mulai?->format('H:i') ?? '-').' - '.($jadwal->jam_selesai?->format('H:i') ?? '-'),
                 'ruangan' => $jadwal->ruangan,
-                'semester' => $jadwal->semester->nama_semester,
+                'semester' => $jadwal->semester?->nama_semester ?? '-',
             ]);
 
         // User per role (1 query)
@@ -300,10 +300,10 @@ class AdminDashboardStats
             ],
             'periodeAktif' => $periodeAktif ? [
                 'nama' => $periodeAktif->nama_periode,
-                'tahun_ajaran' => $periodeAktif->tahunAjaran->tahun,
-                'semester' => $periodeAktif->semester->nama_semester,
-                'tanggal_mulai' => $periodeAktif->tanggal_mulai->format('d/m/Y'),
-                'tanggal_selesai' => $periodeAktif->tanggal_selesai->format('d/m/Y'),
+                'tahun_ajaran' => $periodeAktif->tahunAjaran?->nama_tahun_ajaran,
+                'semester' => $periodeAktif->semester?->nama_semester,
+                'tanggal_mulai' => $periodeAktif->tanggal_mulai?->format('d/m/Y'),
+                'tanggal_selesai' => $periodeAktif->tanggal_selesai?->format('d/m/Y'),
             ] : null,
             'krsStatistics' => $krsStatistics,
             'mahasiswaByProdi' => $mahasiswaByProdi,

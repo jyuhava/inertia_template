@@ -37,8 +37,8 @@ class ImpersonateController extends Controller
             return back()->with('error', 'Akun tujuan tidak ditemukan atau tidak memiliki akses masuk.');
         }
 
-        if (in_array($target->role, ['admin'], true)) {
-            return back()->with('error', 'Akun admin tidak dapat diimpersonasi.');
+        if (! in_array($target->role, self::ALLOWED_ROLES, true)) {
+            return back()->with('error', 'Hanya akun mahasiswa atau dosen yang dapat diimpersonasi.');
         }
 
         if ($target->id === $request->user()->id) {

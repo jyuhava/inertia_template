@@ -25,7 +25,9 @@ Route::get('/', function () {
 // Berhenti impersonasi — SENGAJA di luar group role:admin, karena saat
 // impersonasi akun admin sudah tidak berperan sebagai admin, namun tetap
 // harus bisa kembali ke akun aslinya.
-Route::middleware(['auth', 'verified'])
+// Tanpa middleware "verified": akun mahasiswa hasil impor bisa belum
+// verifikasi email, dan admin tetap harus bisa kembali ke akun aslinya.
+Route::middleware(['auth'])
     ->post('admin/impersonate/stop', [\App\Http\Controllers\Admin\ImpersonateController::class, 'destroy'])
     ->name('admin.impersonate.stop');
 

@@ -280,7 +280,7 @@ export default function Index({ mahasiswas, filters, totalMahasiswa, filteredCou
                                         <td data-label="Aksi" className="px-5 py-4 whitespace-nowrap text-right">
                                             <div className="flex justify-end gap-2">
                                                 <ActionButton href={route('admin.mahasiswa.show', mahasiswa.id)} variant="secondary">Detail</ActionButton>
-                                                {mahasiswa.user && (
+                                                {mahasiswa.user_id && (
                                                     <ActionButton onClick={() => impersonate('mahasiswa', mahasiswa)} variant="primary">Login As</ActionButton>
                                                 )}
                                                 <ActionButton onClick={() => handleDelete(mahasiswa)} variant="danger">Hapus</ActionButton>
@@ -310,6 +310,8 @@ export default function Index({ mahasiswas, filters, totalMahasiswa, filteredCou
                                         <Link
                                             key={key}
                                             href={link.url}
+                                            preserveState
+                                            preserveScroll
                                             className={`px-3 py-2 text-xs font-medium border transition-colors ${
                                                 link.active
                                                     ? 'bg-black text-white border-black'

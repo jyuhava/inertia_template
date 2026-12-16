@@ -25,6 +25,15 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        // Di balik reverse proxy/HTTPS, percayai proxy agar skema, host, dan
+        // IP klien terdeteksi benar (rate limiter login, URL pagination, cookie).
+        $trustedProxies = config('app.trusted_proxies');
+        if (! empty($trustedProxies)) {
+            $middleware->trustProxies(
+                at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)),
+            );
+        }
+
         // Register role middleware
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,

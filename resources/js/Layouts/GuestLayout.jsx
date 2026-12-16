@@ -1,3 +1,4 @@
+import ImpersonationBanner from '@/Components/ImpersonationBanner';
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -25,6 +26,7 @@ export default function GuestLayout({ children }) {
 
     return (
         <div className="min-h-dvh bg-[#f5f0eb]">
+            <ImpersonationBanner />
             <header className="sticky top-0 z-50 border-b border-[#e8d4c2] bg-[#f5f0eb]/95 backdrop-blur">
                 <div className="mx-auto max-w-6xl px-4 sm:px-6">
                     <div className="flex h-14 items-center justify-between">

@@ -29,6 +29,14 @@ return [
     'env' => env('APP_ENV', 'production'),
 
     /*
+    | Daftar IP/CIDR reverse proxy yang dipercaya (pisahkan dengan koma),
+    | atau "*" bila proxy internal. Kosong = tidak ada proxy yang dipercaya.
+    | Penting agar skema HTTPS, host, dan IP klien terdeteksi benar.
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Debug Mode
     |--------------------------------------------------------------------------

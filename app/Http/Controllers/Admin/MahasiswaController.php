@@ -61,15 +61,18 @@ class MahasiswaController extends Controller
             $query->where('jenis_kelamin', $request->jenis_kelamin);
         }
 
-        // Filter status PDDikti
+        // Filter status PDDikti. Harus dibungkus grup sendiri: orWhereDoesntHave
+        // di level atas akan melewati filter search/prodi/angkatan lainnya.
         if ($request->filled('status_pddikti')) {
             $statusPddikti = $request->status_pddikti;
-            $query->whereHas('pddiktiMapping', function ($q) use ($statusPddikti) {
-                $q->where('status_mapping', $statusPddikti);
+            $query->where(function ($q) use ($statusPddikti) {
+                $q->whereHas('pddiktiMapping', function ($mapping) use ($statusPddikti) {
+                    $mapping->where('status_mapping', $statusPddikti);
+                });
+                if ($statusPddikti === 'unmapped') {
+                    $q->orWhereDoesntHave('pddiktiMapping');
+                }
             });
-            if ($statusPddikti === 'unmapped') {
-                $query->orWhereDoesntHave('pddiktiMapping');
-            }
         }
 
         // Sorting
@@ -90,7 +93,9 @@ class MahasiswaController extends Controller
         });
 
         $totalMahasiswa = Mahasiswa::count();
-        $filteredCount = $query->getQuery()->count();
+        // Ambil dari paginator: builder $query sudah membawa LIMIT/OFFSET,
+        // sehingga count() manual menghasilkan 0 di halaman >= 2.
+        $filteredCount = $mahasiswas->total();
 
         return Inertia::render('Admin/Mahasiswa/Index', [
             'mahasiswas' => $mahasiswas,

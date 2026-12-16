@@ -179,7 +179,7 @@ export default function Index({ dosens, filters }) {
                                             <div className="flex justify-end gap-2">
                                                 <ActionButton href={`/admin/dosen/${dosen.id}`} variant="secondary" size="sm">Detail</ActionButton>
                                                 <ActionButton href={`/admin/dosen/${dosen.id}/edit`} variant="primary" size="sm">Edit</ActionButton>
-                                                {dosen.user && (
+                                                {dosen.user_id && (
                                                     <ActionButton onClick={() => impersonate('dosen', dosen)} variant="primary" size="sm">Login As</ActionButton>
                                                 )}
                                                 <ActionButton onClick={() => handleDelete(dosen)} variant="danger" size="sm">Hapus</ActionButton>
