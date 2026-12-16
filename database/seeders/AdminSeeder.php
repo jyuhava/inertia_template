@@ -14,6 +14,13 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
+        // Akun dengan password default tidak boleh dibuat di production.
+        if (app()->isProduction()) {
+            $this->command->error('AdminSeeder membuat akun berpassword default dan diblokir di production. Buat admin lewat UI/CLI dengan password kuat.');
+
+            return;
+        }
+
         // Create admin user
         User::create([
             'name' => 'Administrator',

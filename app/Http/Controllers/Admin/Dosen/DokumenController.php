@@ -12,7 +12,7 @@ class DokumenController extends Controller
 {
     public function store(Request $request, Dosen $dosen)
     {
-        $data = $request->validate(['jenis' => 'required|in:ktp,ijazah,sk_jabatan,sertifikat,other', 'nama_dokumen' => 'required|string|max:255', 'nomor_dokumen' => 'nullable|string|max:100', 'tanggal_dokumen' => 'nullable|date', 'file' => 'required|file|max:5120']);
+        $data = $request->validate(['jenis' => 'required|in:ktp,ijazah,sk_jabatan,sertifikat,other', 'nama_dokumen' => 'required|string|max:255', 'nomor_dokumen' => 'nullable|string|max:100', 'tanggal_dokumen' => 'nullable|date', 'file' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120']);
         $data['file_path'] = $request->file('file')->store("dosen/{$dosen->id}/dokumen", 'public');
         unset($data['file']);
         $dosen->dokumens()->create($data);

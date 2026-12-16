@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Jangan daftarkan route /storage/{path} tanpa auth untuk file
+            // private. Semua upload aplikasi memakai disk "public".
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

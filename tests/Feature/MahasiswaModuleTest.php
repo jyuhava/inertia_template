@@ -294,4 +294,21 @@ class MahasiswaModuleTest extends TestCase
 
         $response->assertForbidden();
     }
+
+    public function test_status_history_rejects_non_document_upload(): void
+    {
+        $admin = $this->admin();
+        $prodi = $this->prodi();
+        $this->actingAs($admin)->post(route('admin.mahasiswa.store'), $this->baseStorePayload($prodi));
+        $mahasiswa = Mahasiswa::first();
+
+        $response = $this->actingAs($admin)->post(route('admin.mahasiswa.status-history.store', $mahasiswa), [
+            'status' => 'nonaktif',
+            'tanggal_berlaku' => '2025-02-01',
+            'dokumen_pendukung' => UploadedFile::fake()->create('shell.php', 10, 'application/x-httpd-php'),
+        ]);
+
+        $response->assertSessionHasErrors('dokumen_pendukung');
+        $this->assertEquals(1, $mahasiswa->statusHistories()->count());
+    }
 }

@@ -330,7 +330,7 @@ class LmsContentController extends Controller
             'title' => 'required|string|max:255',
             'type' => 'required|in:text,file,video',
             'content' => 'nullable|string',
-            'file' => 'nullable|file|max:10240', // 10MB
+            'file' => 'nullable|file|mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,txt,zip,jpg,jpeg,png|max:10240', // 10MB
             'video_url' => 'nullable|string|max:2048', // Added for video link support if needed
         ]);
 
@@ -415,7 +415,7 @@ class LmsContentController extends Controller
             'title' => 'required|string|max:255',
             'type' => 'required|in:text,file,video',
             'content' => 'nullable|string',
-            'file' => 'nullable|file|max:10240',
+            'file' => 'nullable|file|mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,txt,zip,jpg,jpeg,png|max:10240',
             'video_url' => 'nullable|string|max:2048',
         ]);
 
@@ -520,7 +520,7 @@ class LmsContentController extends Controller
             'komponen' => 'required|in:harian,uts,uas',
             'bobot_komponen' => 'nullable|numeric|min:0.01|max:100',
             'deadline' => 'nullable|date',
-            'file' => 'nullable|file|max:10240',
+            'file' => 'nullable|file|mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,txt,zip,jpg,jpeg,png|max:10240',
         ]);
 
         $filePath = null;
@@ -550,7 +550,7 @@ class LmsContentController extends Controller
             'komponen' => 'required|in:harian,uts,uas',
             'bobot_komponen' => 'nullable|numeric|min:0.01|max:100',
             'deadline' => 'nullable|date',
-            'file' => 'nullable|file|max:10240',
+            'file' => 'nullable|file|mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,txt,zip,jpg,jpeg,png|max:10240',
         ]);
 
         $data = [

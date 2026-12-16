@@ -356,14 +356,14 @@ class LmsStudentController extends Controller
 
         if (!$hasExistingFile) {
             $request->validate([
-                'file' => 'nullable|file|max:10240', // 10MB max
+                'file' => 'nullable|file|mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,txt,zip,jpg,jpeg,png|max:10240', // 10MB max
                 'notes' => 'required_without:file|nullable|string'
             ], [
                 'notes.required_without' => 'Teks jawaban atau file lampiran wajib diisi.'
             ]);
         } else {
             $request->validate([
-                'file' => 'nullable|file|max:10240', // 10MB max
+                'file' => 'nullable|file|mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,txt,zip,jpg,jpeg,png|max:10240', // 10MB max
                 'notes' => 'nullable|string'
             ]);
         }

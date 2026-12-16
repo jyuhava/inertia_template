@@ -131,7 +131,7 @@ class DashboardController extends Controller
 
         $request->validate([
             'dokumen_pmb_id' => 'required|exists:dokumen_pmb,id',
-            'file' => 'required|file|max:10240', // Max 10MB
+            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:10240', // Max 10MB
         ]);
 
         $dokumenPmb = DokumenPmb::findOrFail($request->dokumen_pmb_id);

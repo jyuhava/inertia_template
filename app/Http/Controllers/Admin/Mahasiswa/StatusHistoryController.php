@@ -22,7 +22,7 @@ class StatusHistoryController extends Controller
             'tahun_ajaran_id' => 'nullable|exists:tahun_ajarans,id',
             'alasan' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string',
-            'dokumen_pendukung' => 'nullable|file|max:5120',
+            'dokumen_pendukung' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
 
         DB::transaction(function () use ($request, $mahasiswa, $validated) {

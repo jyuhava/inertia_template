@@ -15,6 +15,13 @@ class DosenSeeder extends Seeder
      */
     public function run(): void
     {
+        // Akun dengan password default tidak boleh dibuat di production.
+        if (app()->isProduction()) {
+            $this->command->error('DosenSeeder membuat akun berpassword default dan diblokir di production.');
+
+            return;
+        }
+
         $dosens = [
             [
                 'user' => [
