@@ -109,7 +109,10 @@ class KrsValidationService
 
         foreach ($newSchedules as $newSchedule) {
             foreach ($existingItems as $item) {
-                foreach ($item->kelasKuliah?->jadwals ?? collect() as $existingSchedule) {
+                if (! $item->kelasKuliah) {
+                    continue;
+                }
+                foreach ($item->kelasKuliah->jadwals as $existingSchedule) {
                     if ($existingSchedule->hari !== $newSchedule->hari) {
                         continue;
                     }
