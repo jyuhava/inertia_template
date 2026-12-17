@@ -57,7 +57,11 @@ class DashboardController extends Controller
                 'label' => $label,
                 'value' => $perStatus->get($key, 0),
             ])->values(),
-            'perTahun' => $programTahun,
+            // Dikirim sebagai list (bukan object ber-key tahun) agar JSON-nya
+            // tetap array dan bisa di-map di frontend.
+            'perTahun' => $programTahun
+                ->map(fn ($jumlah, $tahun) => ['tahun' => (string) $tahun, 'total' => (int) $jumlah])
+                ->values(),
             'topPrograms' => $programNames,
             'recent' => $recent,
         ]);

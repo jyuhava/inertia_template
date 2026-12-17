@@ -47,7 +47,11 @@ export default function Dashboard({ stats, perStatus, perTahun, topPrograms, rec
     };
 
     const maxStatus = Math.max(...perStatus.map(s => s.value), 1);
-    const maxYear = Math.max(...perTahun.values(), 1);
+    // Toleran terhadap bentuk lama (object ber-key tahun) maupun baru (list).
+    const tahunRows = Array.isArray(perTahun)
+        ? perTahun.map((row) => Array.isArray(row) ? { tahun: row[0], total: row[1] } : row)
+        : Object.entries(perTahun || {}).map(([tahun, total]) => ({ tahun, total }));
+    const maxYear = Math.max(...tahunRows.map((row) => Number(row.total) || 0), 1);
 
     return (
         <AdminLayout title="Dashboard LPM">
@@ -122,15 +126,15 @@ export default function Dashboard({ stats, perStatus, perTahun, topPrograms, rec
 
                         <Box>
                             <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500 mb-4">TOTAL PROPOSAL PER TAHUN</h2>
-                            {perTahun.length === 0 ? (
+                            {tahunRows.length === 0 ? (
                                 <p className="text-xs text-neutral-500">Belum ada data.</p>
                             ) : (
                                 <div className="flex items-end gap-3 h-32">
-                                    {perTahun.map(([tahun, total], i) => (
+                                    {tahunRows.map((row, i) => (
                                         <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                                            <span className="text-[10px] font-bold text-black">{total}</span>
-                                            <div className="w-full bg-black" style={{ height: `${(total / maxYear) * 60}%` }} />
-                                            <span className="text-[10px] uppercase text-neutral-500">{tahun}</span>
+                                            <span className="text-[10px] font-bold text-black">{row.total}</span>
+                                            <div className="w-full bg-black" style={{ height: `${((Number(row.total) || 0) / maxYear) * 60}%` }} />
+                                            <span className="text-[10px] uppercase text-neutral-500">{row.tahun}</span>
                                         </div>
                                     ))}
                                 </div>

@@ -143,6 +143,24 @@ class LpmTest extends TestCase
         $this->assertDatabaseCount('lpm_review_criteria', 4);
     }
 
+    public function test_dashboard_lpm_mengirim_per_tahun_sebagai_list(): void
+    {
+        $admin = $this->makeAdmin();
+        $ketua = $this->makeDosen();
+        $program = $this->makeProgram(['tahun_anggaran' => '2026']);
+        $this->makeProposal($ketua, $program, 'submitted');
+
+        $this->actingAs($admin)
+            ->get(route('admin.lpm.dashboard'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Lpm/Dashboard')
+                ->has('perTahun', 1)
+                ->where('perTahun.0.tahun', '2026')
+                ->where('perTahun.0.total', 1)
+            );
+    }
+
     public function test_dosen_can_create_submit_and_admin_full_workflow(): void
     {
         $admin = $this->makeAdmin();
