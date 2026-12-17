@@ -192,7 +192,7 @@ function StaffSidebar({ isOpen, isCollapsed, toggleSidebar, toggleCollapse }) {
                 { name: 'Jadwal Mengajar', href: '/dosen/jadwal' },
                 { name: 'Penilaian', href: '/dosen/jadwal' },
                 { name: 'Absensi', href: '/dosen/jadwal' },
-                { name: 'Capaian OBE', href: '/dosen/obe' },
+                { name: 'Capaian OBE', href: route('dosen.obe.index') },
                 { name: 'Review KRS (PA)', href: route('dosen.krs-advisor.index') },
                 { name: 'Bimbingan Tugas Akhir', href: '/dosen/tugas-akhir' },
             ]

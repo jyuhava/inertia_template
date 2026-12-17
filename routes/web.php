@@ -421,6 +421,7 @@ Route::middleware(['auth', 'verified', 'role:mahasiswa'])->prefix('mahasiswa')->
 
 // Dosen routes
 Route::middleware(['auth', 'verified', 'role:dosen'])->prefix('dosen')->name('dosen.')->group(function () {
+    Route::get('obe', [\App\Http\Controllers\Dosen\ObeController::class, 'index'])->name('obe.index');
     Route::get('obe/kelas/{kelasKuliah}', [\App\Http\Controllers\Dosen\ObeController::class, 'class'])->name('obe.kelas.show');
     Route::get('/dashboard', [\App\Http\Controllers\Dosen\DosenController::class, 'dashboard'])->name('dashboard');
     Route::get('/jadwal', [\App\Http\Controllers\Dosen\DosenController::class, 'jadwal'])->name('jadwal');

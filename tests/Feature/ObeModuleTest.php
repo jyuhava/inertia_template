@@ -182,6 +182,33 @@ class ObeModuleTest extends TestCase
         app(ObeValidationService::class)->assertDosenCanReadClass($dosen, $kelas);
     }
 
+    public function test_dosen_obe_index_lists_own_classes_and_selected_class_detail(): void
+    {
+        ['prodi' => $prodi, 'kurikulum' => $kurikulum, 'mataKuliah' => $mataKuliah] = $this->context();
+        $user = User::factory()->create(['role' => 'dosen']);
+        $dosen = Dosen::create(['user_id' => $user->id, 'nip' => '19800002', 'nama_lengkap' => 'Dosen OBE', 'jenis_kelamin' => 'L', 'tempat_lahir' => 'Bandung', 'tanggal_lahir' => '1980-01-01', 'alamat' => 'Bandung', 'no_hp' => '081234567897', 'pendidikan_terakhir' => 'S2', 'bidang_keahlian' => 'Informatika']);
+        DosenHomebaseHistory::create(['dosen_id' => $dosen->id, 'prodi_id' => $prodi->id, 'tanggal_mulai' => '2020-01-01', 'status' => 'aktif']);
+        $kelas = KelasKuliah::create(['mata_kuliah_id' => $mataKuliah->id, 'kurikulum_id' => $kurikulum->id, 'semester_id' => $kurikulum->semester_mulai_id, 'kode_kelas' => 'OBE-A', 'kapasitas' => 30, 'status' => 'dibuka']);
+        KelasKuliahPengajar::create(['kelas_kuliah_id' => $kelas->id, 'dosen_id' => $dosen->id, 'status' => 'aktif']);
+
+        $this->actingAs($user)
+            ->get(route('dosen.obe.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dosen/Obe/Index')
+                ->has('kelasKuliah', 1)
+                ->where('selectedClass', null)
+            );
+
+        $this->actingAs($user)
+            ->get(route('dosen.obe.index', ['kelas_kuliah_id' => $kelas->id]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('selectedClass.id', $kelas->id)
+                ->where('filters.kelas_kuliah_id', (string) $kelas->id)
+            );
+    }
+
     /**
      * Rantai lengkap OBE untuk satu CPL: matriks bobot, CPMK, assessment, dan
      * skor mahasiswa. Dipakai test halaman laporan supaya prop achievements dan

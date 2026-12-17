@@ -78,6 +78,7 @@ const routeTemplates = {
         'dosen.krs-advisor.approve': '/dosen/krs-advisor/{registration}/approve',
         'dosen.krs-advisor.index': '/dosen/krs-advisor',
         'dosen.krs-advisor.show': '/dosen/krs-advisor/{registration}',
+        'dosen.obe.index': '/dosen/obe',
         'laporan.index': '/laporan',
         'mahasiswa.absensi.index': '/mahasiswa/absensi',
         'mahasiswa.khs.index': '/mahasiswa/khs',
