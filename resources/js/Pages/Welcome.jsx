@@ -16,12 +16,12 @@ const brown = {
 };
 
 const mediaLogos = [
-    { name: 'Kemenag', src: 'https://alwafi.ac.id/assets/img/stit.png' },
-    { name: 'STIT Al Wafi', src: 'https://alwafi.ac.id/assets/img/stit.png' },
-    { name: 'Yayasan Al Sudais', src: 'https://alwafi.ac.id/assets/img/stit.png' },
-    { name: 'MPI', src: 'https://alwafi.ac.id/assets/img/stit.png' },
-    { name: 'Bogor', src: 'https://alwafi.ac.id/assets/img/stit.png' },
-    { name: 'Akademik', src: 'https://alwafi.ac.id/assets/img/stit.png' },
+    { name: 'Kemenag', src: '/images/logo-stit-alwafi.png' },
+    { name: 'STIT Al Wafi', src: '/images/logo-stit-alwafi.png' },
+    { name: 'Yayasan Al Sudais', src: '/images/logo-stit-alwafi.png' },
+    { name: 'MPI', src: '/images/logo-stit-alwafi.png' },
+    { name: 'Bogor', src: '/images/logo-stit-alwafi.png' },
+    { name: 'Akademik', src: '/images/logo-stit-alwafi.png' },
 ];
 
 const openRoles = [
@@ -123,7 +123,7 @@ export default function Welcome({ auth }) {
                     <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
                         <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center border border-[#d4b394] bg-white">
-                                <img src="https://alwafi.ac.id/assets/img/stit.png" alt="Logo" className="h-full w-full object-contain" />
+                                <img src="/images/logo-stit-alwafi.png" alt="Logo" className="h-full w-full object-contain" />
                             </div>
                             <div>
                                 <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-[#7f4f2e]">Sistem Informasi Akademik</p>
@@ -417,7 +417,7 @@ export default function Welcome({ auth }) {
                         <div className="grid gap-10 lg:grid-cols-12">
                             <div className="lg:col-span-4">
                                 <div className="flex h-14 w-14 items-center justify-center border border-[#7f4f2e] bg-white">
-                                    <img src="https://alwafi.ac.id/assets/img/stit.png" alt="Logo" className="h-full w-full object-contain" />
+                                    <img src="/images/logo-stit-alwafi.png" alt="Logo" className="h-full w-full object-contain" />
                                 </div>
                                 <p className="mt-4 text-2xl font-black text-white">STIT Al Wafi</p>
                                 <p className="text-sm text-[#d4b394]">Bogor, Indonesia</p>

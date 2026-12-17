@@ -8,12 +8,12 @@
  */
 
 // Naikkan setiap kali strategi aset berubah agar cache lama dibuang saat activate.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL_CACHE = `siakad-shell-${VERSION}`;
 const ASSET_CACHE = `siakad-asset-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
-const PRECACHE = [OFFLINE_URL, '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const PRECACHE = [OFFLINE_URL, '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/images/logo-stit-alwafi.png'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(

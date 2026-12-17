@@ -33,7 +33,7 @@ export default function GuestLayout({ children }) {
                         <Link href="/" className="flex items-center gap-2.5" onClick={() => setMobileOpen(false)}>
                             <div className="flex h-8 w-8 items-center justify-center border border-[#d4b394] bg-white p-1">
                                 <img
-                                    src="https://alwafi.ac.id/assets/img/stit.png"
+                                    src="/images/logo-stit-alwafi.png"
                                     alt="Logo STIT Al Wafi"
                                     className="h-full w-full object-contain"
                                 />

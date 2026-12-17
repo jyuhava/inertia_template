@@ -357,7 +357,7 @@ function StaffSidebar({ isOpen, isCollapsed, toggleSidebar, toggleCollapse }) {
                         <div className="relative flex-shrink-0">
                             <div className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl ${logoBoxCls}`}>
                                 <img
-                                    src="https://alwafi.ac.id/assets/img/stit.png"
+                                    src="/images/logo-stit-alwafi.png"
                                     alt="Logo"
                                     className="h-6 w-auto object-contain"
                                     onError={(e) => {
@@ -680,7 +680,7 @@ function MahasiswaSidebar({ isOpen, isCollapsed, toggleSidebar, toggleCollapse }
                     >
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brand-400 to-brand-700 shadow-lg shadow-brand-900/40 ring-1 ring-white/10">
                             <img
-                                src="https://alwafi.ac.id/assets/img/stit.png"
+                                src="/images/logo-stit-alwafi.png"
                                 alt="Logo"
                                 className="h-6 w-auto object-contain"
                                 onError={(e) => {

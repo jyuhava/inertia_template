@@ -90,7 +90,7 @@ export default function Cetak({ mahasiswa, periodeKrs, krsList, statistik, tangg
                         <div className="flex-shrink-0 w-24 h-24 flex items-center justify-center">
                             {!logoError ? (
                                 <img
-                                    src="https://alwafi.ac.id/assets/img/stit.png"
+                                    src="/images/logo-stit-alwafi.png"
                                     alt="Logo STIT Al-Wafi"
                                     className="max-h-24 max-w-24 object-contain"
                                     onError={() => setLogoError(true)}

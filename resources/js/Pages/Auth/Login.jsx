@@ -58,7 +58,7 @@ export default function Login({ status, canResetPassword }) {
                         <Link href="/" className="inline-flex items-center gap-3">
                             <div className="flex h-12 w-12 items-center justify-center border border-[#333] bg-white p-1">
                                 <img
-                                    src="https://alwafi.ac.id/assets/img/stit.png"
+                                    src="/images/logo-stit-alwafi.png"
                                     alt="Logo STIT Al Wafi"
                                     className="h-full w-full object-contain"
                                 />
