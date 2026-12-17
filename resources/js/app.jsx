@@ -66,6 +66,8 @@ const routeTemplates = {
         'admin.mahasiswa.riwayat-pendidikan.destroy': '/admin/mahasiswa/{mahasiswa}/riwayat-pendidikan/{riwayatPendidikan}',
         'admin.mahasiswa.riwayat-pendidikan.store': '/admin/mahasiswa/{mahasiswa}/riwayat-pendidikan',
         'admin.mahasiswa.status-history.store': '/admin/mahasiswa/{mahasiswa}/status-history',
+        'admin.obe.assessment-mappings.destroy': '/admin/obe/assessment-mappings/{mapping}',
+        'admin.obe.assessment-mappings.store': '/admin/obe/assessment-mappings',
         'admin.obe.mappings.cpl-course.destroy': '/admin/obe/mappings/cpl-course/{mapping}',
         'admin.obe.mappings.cpl-course.store': '/admin/obe/mappings/cpl-course',
         'admin.obe.mappings.cpmk-cpl.destroy': '/admin/obe/mappings/cpmk-cpl/{mapping}',

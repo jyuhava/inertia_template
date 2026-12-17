@@ -399,6 +399,36 @@ class ObeModuleTest extends TestCase
         ]);
     }
 
+    public function test_assessment_index_provides_options_and_admin_can_map_outcome(): void
+    {
+        ['kurikulum' => $kurikulum, 'mataKuliah' => $mataKuliah] = $this->context();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $assessment = ObeAssessment::create(['mata_kuliah_id' => $mataKuliah->id, 'type' => 'tugas', 'title' => 'Tugas 1', 'max_score' => 100, 'weight' => 20]);
+        $cpmk = ObeCpmk::create(['mata_kuliah_id' => $mataKuliah->id, 'kurikulum_id' => $kurikulum->id, 'code' => 'CPMK-01', 'title' => 'Analisis']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.obe.assessments.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Obe/Assessment/Index')
+                ->has('mataKuliahs', 1)
+                ->has('cpmks', 1)
+                ->has('assessments.data', 1)
+            );
+
+        $this->actingAs($admin)->post(route('admin.obe.assessment-mappings.store'), [
+            'assessment_id' => $assessment->id, 'cpmk_id' => $cpmk->id, 'weight' => 30,
+        ])->assertRedirect();
+
+        $mapping = ObeAssessmentMapping::where('assessment_id', $assessment->id)->firstOrFail();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.obe.assessment-mappings.destroy', $mapping))
+            ->assertRedirect();
+
+        $this->assertNull(ObeAssessmentMapping::find($mapping->id));
+    }
+
     public function test_admin_can_manage_cpmk_cpl_mapping(): void
     {
         ['prodi' => $prodi, 'kurikulum' => $kurikulum, 'mataKuliah' => $mataKuliah] = $this->context();

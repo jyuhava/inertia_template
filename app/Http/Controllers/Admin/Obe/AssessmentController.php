@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Obe;
 
 use App\Http\Controllers\Controller;
 use App\Models\KelasKuliah;
+use App\Models\MataKuliah;
 use App\Models\ObeAssessment;
 use App\Models\ObeAssessmentMapping;
 use App\Models\ObeAssessmentScore;
@@ -19,7 +20,16 @@ class AssessmentController extends Controller
     public function index(Request $request)
     {
         return Inertia::render('Admin/Obe/Assessment/Index', [
-            'assessments' => ObeAssessment::with(['mataKuliah', 'kelasKuliah', 'mappings.cpmk', 'mappings.subCpmk'])->when($request->mata_kuliah_id, fn ($q, $id) => $q->where('mata_kuliah_id', $id))->paginate(15)->withQueryString(),
+            'assessments' => ObeAssessment::with(['mataKuliah', 'kelasKuliah', 'mappings.cpmk', 'mappings.subCpmk'])
+                ->when($request->mata_kuliah_id, fn ($q, $id) => $q->where('mata_kuliah_id', $id))
+                ->paginate(15)
+                ->withQueryString(),
+            // Opsi dropdown di Assessments.jsx; tanpa ini form tambah assessment
+            // dan pemetaan CPMK/Sub-CPMK tidak bisa dipakai.
+            'mataKuliahs' => MataKuliah::where('status', 'aktif')->orderBy('nama_mata_kuliah')->get(['id', 'kode_mata_kuliah', 'nama_mata_kuliah']),
+            'cpmks' => ObeCpmk::orderBy('mata_kuliah_id')->orderBy('sequence')->get(['id', 'mata_kuliah_id', 'code', 'title']),
+            'subCpmks' => ObeSubCpmk::with('cpmk:id,mata_kuliah_id')->orderBy('obe_cpmk_id')->orderBy('sequence')->get(['id', 'obe_cpmk_id', 'code', 'title']),
+            'filters' => $request->only(['mata_kuliah_id']),
         ]);
     }
 
