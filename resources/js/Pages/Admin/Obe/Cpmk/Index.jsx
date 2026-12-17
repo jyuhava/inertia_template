@@ -11,7 +11,7 @@ export default function Index({ cpmks = [], mataKuliahs = [], courses = [], kuri
     const [courseId, setCourseId] = useState(filters.mata_kuliah_id || filters.course_id || ''); const [openId, setOpenId] = useState(null);
     const cpmkForm = useForm(emptyCpmk); const subForm = useForm(emptySub);
     useEffect(() => { if (courseId) cpmkForm.setData('mata_kuliah_id', courseId); }, [courseId]);
-    const filter = (event) => { event.preventDefault(); router.get('/admin/obe/cpmk', { kurikulum_id: cpmkForm.data.kurikulum_id }, { preserveState: true, replace: true }); };
+    const filter = (event) => { event.preventDefault(); router.get('/admin/obe/cpmk', { mata_kuliah_id: courseId, kurikulum_id: cpmkForm.data.kurikulum_id }, { preserveState: true, replace: true }); };
     const addCpmk = (event) => { event.preventDefault(); cpmkForm.post('/admin/obe/cpmk', { onSuccess: () => cpmkForm.reset() }); };
     const addSub = (event, cpmk) => { event.preventDefault(); subForm.post(`/admin/obe/cpmk/${cpmk.id}/sub-cpmk`, { onSuccess: () => subForm.reset() }); };
     const removeSub = (cpmk, sub) => { if (confirm(`Hapus ${sub.kode || sub.code}?`)) router.delete(`/admin/obe/cpmk/${cpmk.id}/sub-cpmk/${sub.id}`); };

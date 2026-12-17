@@ -17,6 +17,7 @@ use App\Models\ObeCpl;
 use App\Models\ObeCplCourseMapping;
 use App\Models\ObeCpmk;
 use App\Models\ObeCpmkCplMapping;
+use App\Models\ObeSubCpmk;
 use App\Models\Prodi;
 use App\Models\Semester;
 use App\Models\TahunAjaran;
@@ -207,6 +208,85 @@ class ObeModuleTest extends TestCase
                 ->where('selectedClass.id', $kelas->id)
                 ->where('filters.kelas_kuliah_id', (string) $kelas->id)
             );
+    }
+
+    public function test_cpmk_index_provides_course_and_curriculum_options_and_filters(): void
+    {
+        ['kurikulum' => $kurikulum, 'mataKuliah' => $mataKuliah] = $this->context();
+        $admin = User::factory()->create(['role' => 'admin']);
+        ObeCpmk::create(['mata_kuliah_id' => $mataKuliah->id, 'kurikulum_id' => $kurikulum->id, 'code' => 'CPMK-01', 'title' => 'Analisis']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.obe.cpmk.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Obe/Cpmk/Index')
+                ->has('mataKuliahs', 1)
+                ->has('kurikulums', 1)
+                ->has('cpmks.data', 1)
+            );
+
+        $this->actingAs($admin)
+            ->get(route('admin.obe.cpmk.index', ['mata_kuliah_id' => $mataKuliah->id + 999]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('cpmks.data', 0));
+    }
+
+    public function test_admin_can_manage_cpmk_and_sub_cpmk(): void
+    {
+        ['kurikulum' => $kurikulum, 'mataKuliah' => $mataKuliah] = $this->context();
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->post(route('admin.obe.cpmk.store'), [
+            'mata_kuliah_id' => $mataKuliah->id,
+            'kurikulum_id' => $kurikulum->id,
+            'code' => 'CPMK-01',
+            'title' => 'Mampu menganalisis',
+        ])->assertRedirect();
+
+        $cpmk = ObeCpmk::firstOrFail();
+
+        $this->actingAs($admin)->post(route('admin.obe.sub-cpmk.store', $cpmk), [
+            'code' => 'SUB-01',
+            'title' => 'Menjelaskan konsep',
+        ])->assertRedirect();
+
+        $sub = ObeSubCpmk::firstOrFail();
+
+        $this->actingAs($admin)->put(route('admin.obe.sub-cpmk.update', [$cpmk, $sub]), [
+            'code' => 'SUB-01',
+            'title' => 'Menjelaskan konsep (revisi)',
+        ])->assertRedirect();
+        $this->assertSame('Menjelaskan konsep (revisi)', $sub->fresh()->title);
+
+        $this->actingAs($admin)->put(route('admin.obe.cpmk.update', $cpmk), [
+            'mata_kuliah_id' => $mataKuliah->id,
+            'kurikulum_id' => $kurikulum->id,
+            'code' => 'CPMK-01',
+            'title' => 'Mampu menganalisis (revisi)',
+        ])->assertRedirect();
+        $this->assertSame('Mampu menganalisis (revisi)', $cpmk->fresh()->title);
+
+        $this->actingAs($admin)->delete(route('admin.obe.sub-cpmk.destroy', [$cpmk, $sub]))->assertRedirect();
+        $this->assertSame('nonaktif', $sub->fresh()->status);
+
+        $this->actingAs($admin)->delete(route('admin.obe.cpmk.destroy', $cpmk))->assertRedirect();
+        $this->assertSame('nonaktif', $cpmk->fresh()->status);
+    }
+
+    public function test_sub_cpmk_milik_cpmk_lain_tidak_bisa_diubah(): void
+    {
+        ['kurikulum' => $kurikulum, 'mataKuliah' => $mataKuliah] = $this->context();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $cpmkA = ObeCpmk::create(['mata_kuliah_id' => $mataKuliah->id, 'kurikulum_id' => $kurikulum->id, 'code' => 'CPMK-A', 'title' => 'A']);
+        $cpmkB = ObeCpmk::create(['mata_kuliah_id' => $mataKuliah->id, 'kurikulum_id' => $kurikulum->id, 'code' => 'CPMK-B', 'title' => 'B']);
+        $sub = ObeSubCpmk::create(['obe_cpmk_id' => $cpmkA->id, 'code' => 'SUB-01', 'title' => 'Sub A']);
+
+        $this->actingAs($admin)
+            ->put(route('admin.obe.sub-cpmk.update', [$cpmkB, $sub]), ['code' => 'SUB-X', 'title' => 'Hijack'])
+            ->assertNotFound();
+
+        $this->assertSame('Sub A', $sub->fresh()->title);
     }
 
     /**

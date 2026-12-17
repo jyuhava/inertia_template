@@ -17,8 +17,18 @@ class CpmkController extends Controller
     public function index(Request $request)
     {
         return Inertia::render('Admin/Obe/Cpmk/Index', [
-            'cpmks' => ObeCpmk::with(['mataKuliah', 'kurikulum', 'taxonomyLevel', 'subCpmks'])->when($request->kurikulum_id, fn ($q, $id) => $q->where('kurikulum_id', $id))->orderBy('sequence')->paginate(15)->withQueryString(),
+            'cpmks' => ObeCpmk::with(['mataKuliah', 'kurikulum', 'taxonomyLevel', 'subCpmks'])
+                ->when($request->mata_kuliah_id, fn ($q, $id) => $q->where('mata_kuliah_id', $id))
+                ->when($request->kurikulum_id, fn ($q, $id) => $q->where('kurikulum_id', $id))
+                ->orderBy('sequence')
+                ->paginate(15)
+                ->withQueryString(),
+            // Dibutuhkan dropdown "Pilih mata kuliah" & "Pilih kurikulum" di Index.jsx;
+            // tanpa ini form tambah CPMK tidak pernah muncul.
+            'mataKuliahs' => MataKuliah::where('status', 'aktif')->orderBy('nama_mata_kuliah')->get(['id', 'kode_mata_kuliah', 'nama_mata_kuliah']),
+            'kurikulums' => Kurikulum::orderBy('nama')->get(['id', 'kode', 'nama']),
             'taxonomies' => ObeTaxonomyLevel::where('status', 'aktif')->orderBy('sequence')->get(),
+            'filters' => $request->only(['mata_kuliah_id', 'kurikulum_id']),
         ]);
     }
 
