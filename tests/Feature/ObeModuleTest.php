@@ -399,6 +399,26 @@ class ObeModuleTest extends TestCase
         ]);
     }
 
+    public function test_admin_can_manage_cpmk_cpl_mapping(): void
+    {
+        ['prodi' => $prodi, 'kurikulum' => $kurikulum, 'mataKuliah' => $mataKuliah] = $this->context();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $cpl = ObeCpl::create(['prodi_id' => $prodi->id, 'kurikulum_id' => $kurikulum->id, 'code' => 'CPL-01', 'name' => 'Sikap']);
+        $cpmk = ObeCpmk::create(['mata_kuliah_id' => $mataKuliah->id, 'kurikulum_id' => $kurikulum->id, 'code' => 'CPMK-01', 'title' => 'Analisis']);
+
+        $this->actingAs($admin)->post(route('admin.obe.mappings.cpmk-cpl.store'), [
+            'cpmk_id' => $cpmk->id, 'cpl_id' => $cpl->id, 'weight' => 60,
+        ])->assertRedirect();
+
+        $mapping = ObeCpmkCplMapping::firstOrFail();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.obe.mappings.cpmk-cpl.destroy', $mapping))
+            ->assertRedirect();
+
+        $this->assertNull(ObeCpmkCplMapping::find($mapping->id));
+    }
+
     /**
      * Penjaga regresi untuk kelas bug "halaman Inertia ada tapi route-nya tidak
      * terdaftar": Sidebar dan Report.jsx dulu menunjuk ke URL yang tidak pernah
