@@ -59,6 +59,11 @@ sinkronisasi Integrator akan menggantung dalam status antrean.
 Jangan menjalankan seeder akun demo di produksi (seeder tersebut otomatis
 diblokir saat `APP_ENV=production`).
 
+Jika upload file (LMS/PMB) gagal dengan **413 Content Too Large**, pastikan
+`upload_max_filesize` dan `post_max_size` minimal `12M` (lihat `.user.ini`
+atau php.ini cPanel) dan web server tidak membatasi body request
+(mis. `client_max_body_size` di nginx).
+
 ## Testing
 
 ```bash
