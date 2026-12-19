@@ -132,14 +132,12 @@ class KhsController extends Controller
     }
 
     /**
-     * Halaman cetak KHS (dialog print browser).
+     * Pratinjau cetak KHS. Sengaja memakai PDF yang sama dengan unduhan
+     * (hanya inline) supaya hasil preview dan file unduhan identik.
      */
     public function print(Mahasiswa $mahasiswa, PeriodeKrs $periodeKrs)
     {
-        return Inertia::render('Admin/Khs/Cetak', [
-            ...$this->khsData($mahasiswa, $periodeKrs),
-            'tanggalCetak' => now()->format('d/m/Y'),
-        ]);
+        return $this->khsPdf($mahasiswa, $periodeKrs, inline: true);
     }
 
     /**
@@ -147,15 +145,23 @@ class KhsController extends Controller
      */
     public function downloadPdf(Mahasiswa $mahasiswa, PeriodeKrs $periodeKrs)
     {
+        return $this->khsPdf($mahasiswa, $periodeKrs, inline: false);
+    }
+
+    private function khsPdf(Mahasiswa $mahasiswa, PeriodeKrs $periodeKrs, bool $inline)
+    {
         $data = $this->khsData($mahasiswa, $periodeKrs);
         $data['tanggalCetak'] = now()->format('d/m/Y');
+        $data['docId'] = 'KHS-'.$mahasiswa->nim.'-'.$periodeKrs->id;
+        $ips = (float) $data['ips'];
+        $data['maxSksNextSemester'] = $ips >= 3 ? 24 : ($ips >= 2.5 ? 21 : ($ips >= 2 ? 18 : 15));
 
         $fileName = 'KHS_'.$mahasiswa->nim.'_'.($periodeKrs->nama_periode ?: $periodeKrs->id).'.pdf';
         $fileName = preg_replace('/[^A-Za-z0-9._-]+/', '_', $fileName);
 
-        return Pdf::loadView('pdf.khs', $data)
-            ->setPaper('a4', 'portrait')
-            ->download($fileName);
+        $pdf = Pdf::loadView('pdf.khs', $data)->setPaper('a4', 'portrait');
+
+        return $inline ? $pdf->stream($fileName) : $pdf->download($fileName);
     }
 
     /**

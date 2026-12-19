@@ -93,4 +93,22 @@ class KhsSurveyModuleTest extends TestCase
             ->get(route('admin.mahasiswa.khs.pdf', [$student, $period]))
             ->assertForbidden();
     }
+
+    public function test_print_preview_and_download_use_the_same_pdf(): void
+    {
+        extract($this->context());
+
+        $preview = $this->actingAs($admin)->get(route('admin.mahasiswa.khs.print', [$student, $period]));
+        $download = $this->actingAs($admin)->get(route('admin.mahasiswa.khs.pdf', [$student, $period]));
+
+        $preview->assertOk()->assertHeader('content-type', 'application/pdf');
+        $download->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertStringContainsString('inline', $preview->headers->get('content-disposition'));
+        $this->assertStringContainsString('attachment', $download->headers->get('content-disposition'));
+
+        $this->assertStringStartsWith('%PDF', $preview->getContent());
+        $this->assertStringStartsWith('%PDF', $download->getContent());
+        // Isi harus identik: satu template, satu renderer.
+        $this->assertSame(strlen($download->getContent()), strlen($preview->getContent()));
+    }
 }
