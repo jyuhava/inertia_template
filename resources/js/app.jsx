@@ -56,6 +56,7 @@ const routeTemplates = {
         'admin.mahasiswa.dokumen.verify': '/admin/mahasiswa/{mahasiswa}/dokumen/{dokumen}/verify',
         'admin.mahasiswa.kebutuhan-khusus.destroy': '/admin/mahasiswa/{mahasiswa}/kebutuhan-khusus/{kebutuhanKhusus}',
         'admin.mahasiswa.kebutuhan-khusus.store': '/admin/mahasiswa/{mahasiswa}/kebutuhan-khusus',
+        'admin.mahasiswa.khs.pdf': '/admin/mahasiswa/{mahasiswa}/khs/{periodeKrs}/pdf',
         'admin.mahasiswa.kontak.destroy': '/admin/mahasiswa/{mahasiswa}/kontak/{kontak}',
         'admin.mahasiswa.kontak.store': '/admin/mahasiswa/{mahasiswa}/kontak',
         'admin.mahasiswa.krs.cancel': '/admin/mahasiswa/{mahasiswa}/krs/{periodeKrs}/cancel',

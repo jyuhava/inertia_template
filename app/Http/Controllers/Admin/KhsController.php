@@ -7,6 +7,7 @@ use App\Models\Mahasiswa;
 use App\Models\PeriodeKrs;
 use App\Models\Krs;
 use App\Models\Penilaian;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -67,123 +68,94 @@ class KhsController extends Controller
     }
 
     /**
+     * Data KHS satu periode, dipakai bersama oleh Detail, Cetak, dan PDF.
+     */
+    private function khsData(Mahasiswa $mahasiswa, PeriodeKrs $periodeKrs): array
+    {
+        $mahasiswa->load('prodi');
+
+        $krsList = Krs::with(['jadwalKuliah.mataKuliah'])
+            ->where('mahasiswa_id', $mahasiswa->id)
+            ->where('periode_krs_id', $periodeKrs->id)
+            ->whereIn('status', ['disetujui'])
+            ->get();
+
+        // Preload penilaian sekali jalan (menghindari N+1).
+        $penilaianByKrs = Penilaian::where('mahasiswa_id', $mahasiswa->id)
+            ->where('periode_krs_id', $periodeKrs->id)
+            ->get()
+            ->keyBy('jadwal_kuliah_id');
+
+        $krs = $krsList->map(function ($krs) use ($penilaianByKrs) {
+            $mataKuliah = $krs->jadwalKuliah?->mataKuliah;
+            if (! $mataKuliah) {
+                return null;
+            }
+
+            $penilaian = $penilaianByKrs->get($krs->jadwal_kuliah_id);
+
+            return [
+                'kode_mata_kuliah' => $mataKuliah->kode_mata_kuliah,
+                'nama_mata_kuliah' => $mataKuliah->nama_mata_kuliah,
+                'sks' => $mataKuliah->sks,
+                'nilai_angka' => $penilaian ? $penilaian->nilai_akhir : null,
+                'nilai_huruf' => $penilaian ? $this->hitungNilaiHuruf($penilaian->nilai_akhir) : '-',
+                'bobot' => $penilaian ? $this->hitungBobot($penilaian->nilai_akhir) : 0,
+                'mutu' => $penilaian ? ($this->hitungBobot($penilaian->nilai_akhir) * $mataKuliah->sks) : 0,
+            ];
+        })->filter()->values();
+
+        $totalSks = $krs->sum('sks');
+        $totalMutu = $krs->sum('mutu');
+        $ips = $totalSks > 0 ? round($totalMutu / $totalSks, 2) : 0;
+        $ipk = $this->hitungIPK($mahasiswa->id, $periodeKrs->id);
+
+        $periodeKrs->load('semester', 'tahunAjaran');
+
+        return [
+            'mahasiswa' => $mahasiswa,
+            'periodeKrs' => $periodeKrs,
+            'krs' => $krs,
+            'ips' => $ips,
+            'ipk' => $ipk,
+            'totalSks' => $totalSks,
+            'totalMutu' => $totalMutu,
+        ];
+    }
+
+    /**
      * Tampilkan detail KHS untuk periode tertentu
      */
     public function show(Mahasiswa $mahasiswa, PeriodeKrs $periodeKrs)
     {
-        $mahasiswa->load('prodi');
-        
-        // Get mata kuliah yang diambil pada periode ini
-        $krsList = Krs::with(['jadwalKuliah.mataKuliah'])
-            ->where('mahasiswa_id', $mahasiswa->id)
-            ->where('periode_krs_id', $periodeKrs->id)
-            ->whereIn('status', ['disetujui'])
-            ->get();
+        return Inertia::render('Admin/Khs/Show', $this->khsData($mahasiswa, $periodeKrs));
+    }
 
-        // Preload penilaian sekali jalan (menghindari N+1).
-        $penilaianByKrs = Penilaian::where('mahasiswa_id', $mahasiswa->id)
-            ->where('periode_krs_id', $periodeKrs->id)
-            ->get()
-            ->keyBy('jadwal_kuliah_id');
-
-        $krs = $krsList->map(function($krs) use ($penilaianByKrs) {
-            $mataKuliah = $krs->jadwalKuliah?->mataKuliah;
-            if (! $mataKuliah) {
-                return null;
-            }
-
-            // Penilaian sudah dimuat sekali jalan.
-            $penilaian = $penilaianByKrs->get($krs->jadwal_kuliah_id);
-            
-            return [
-                'kode_mata_kuliah' => $mataKuliah->kode_mata_kuliah,
-                'nama_mata_kuliah' => $mataKuliah->nama_mata_kuliah,
-                'sks' => $mataKuliah->sks,
-                'nilai_angka' => $penilaian ? $penilaian->nilai_akhir : null,
-                'nilai_huruf' => $penilaian ? $this->hitungNilaiHuruf($penilaian->nilai_akhir) : '-',
-                'bobot' => $penilaian ? $this->hitungBobot($penilaian->nilai_akhir) : 0,
-                'mutu' => $penilaian ? ($this->hitungBobot($penilaian->nilai_akhir) * $mataKuliah->sks) : 0,
-            ];
-        })->filter()->values();
-
-        // Hitung IPS semester ini
-        $totalSks = $krs->sum('sks');
-        $totalMutu = $krs->sum('mutu');
-        $ips = $totalSks > 0 ? round($totalMutu / $totalSks, 2) : 0;
-
-        // Hitung IPK sampai semester ini
-        $ipk = $this->hitungIPK($mahasiswa->id, $periodeKrs->id);
-
-        $periodeKrs->load('semester', 'tahunAjaran');
-
-        return Inertia::render('Admin/Khs/Show', [
-            'mahasiswa' => $mahasiswa,
-            'periodeKrs' => $periodeKrs,
-            'krs' => $krs,
-            'ips' => $ips,
-            'ipk' => $ipk,
-            'totalSks' => $totalSks,
-            'totalMutu' => $totalMutu,
+    /**
+     * Halaman cetak KHS (dialog print browser).
+     */
+    public function print(Mahasiswa $mahasiswa, PeriodeKrs $periodeKrs)
+    {
+        return Inertia::render('Admin/Khs/Cetak', [
+            ...$this->khsData($mahasiswa, $periodeKrs),
+            'tanggalCetak' => now()->format('d/m/Y'),
         ]);
     }
 
     /**
-     * Generate PDF KHS
+     * Unduh KHS sebagai file PDF.
      */
-    public function print(Mahasiswa $mahasiswa, PeriodeKrs $periodeKrs)
+    public function downloadPdf(Mahasiswa $mahasiswa, PeriodeKrs $periodeKrs)
     {
-        $mahasiswa->load('prodi');
-        
-        // Get data yang sama seperti di show
-        $krsList = Krs::with(['jadwalKuliah.mataKuliah'])
-            ->where('mahasiswa_id', $mahasiswa->id)
-            ->where('periode_krs_id', $periodeKrs->id)
-            ->whereIn('status', ['disetujui'])
-            ->get();
+        $data = $this->khsData($mahasiswa, $periodeKrs);
+        $data['tanggalCetak'] = now()->format('d/m/Y');
 
-        // Preload penilaian sekali jalan (menghindari N+1).
-        $penilaianByKrs = Penilaian::where('mahasiswa_id', $mahasiswa->id)
-            ->where('periode_krs_id', $periodeKrs->id)
-            ->get()
-            ->keyBy('jadwal_kuliah_id');
+        $fileName = 'KHS_'.$mahasiswa->nim.'_'.($periodeKrs->nama_periode ?: $periodeKrs->id).'.pdf';
+        $fileName = preg_replace('/[^A-Za-z0-9._-]+/', '_', $fileName);
 
-        $krs = $krsList->map(function($krs) use ($penilaianByKrs) {
-            $mataKuliah = $krs->jadwalKuliah?->mataKuliah;
-            if (! $mataKuliah) {
-                return null;
-            }
-
-            // Penilaian sudah dimuat sekali jalan.
-            $penilaian = $penilaianByKrs->get($krs->jadwal_kuliah_id);
-            
-            return [
-                'kode_mata_kuliah' => $mataKuliah->kode_mata_kuliah,
-                'nama_mata_kuliah' => $mataKuliah->nama_mata_kuliah,
-                'sks' => $mataKuliah->sks,
-                'nilai_angka' => $penilaian ? $penilaian->nilai_akhir : null,
-                'nilai_huruf' => $penilaian ? $this->hitungNilaiHuruf($penilaian->nilai_akhir) : '-',
-                'bobot' => $penilaian ? $this->hitungBobot($penilaian->nilai_akhir) : 0,
-                'mutu' => $penilaian ? ($this->hitungBobot($penilaian->nilai_akhir) * $mataKuliah->sks) : 0,
-            ];
-        })->filter()->values();
-
-        $totalSks = $krs->sum('sks');
-        $totalMutu = $krs->sum('mutu');
-        $ips = $totalSks > 0 ? round($totalMutu / $totalSks, 2) : 0;
-        $ipk = $this->hitungIPK($mahasiswa->id, $periodeKrs->id);
-
-        $periodeKrs->load('semester', 'tahunAjaran');
-
-        return Inertia::render('Admin/Khs/Cetak', [
-            'mahasiswa' => $mahasiswa,
-            'periodeKrs' => $periodeKrs,
-            'krs' => $krs,
-            'ips' => $ips,
-            'ipk' => $ipk,
-            'totalSks' => $totalSks,
-            'totalMutu' => $totalMutu,
-            'tanggalCetak' => now()->format('d/m/Y'),
-        ]);
+        return Pdf::loadView('pdf.khs', $data)
+            ->setPaper('a4', 'portrait')
+            ->download($fileName);
     }
 
     /**

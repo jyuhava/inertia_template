@@ -199,6 +199,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
         Route::get('/', [\App\Http\Controllers\Admin\KhsController::class, 'index'])->name('index');
         Route::get('/{periodeKrs}', [\App\Http\Controllers\Admin\KhsController::class, 'show'])->name('show');
         Route::get('/{periodeKrs}/print', [\App\Http\Controllers\Admin\KhsController::class, 'print'])->name('print');
+        Route::get('/{periodeKrs}/pdf', [\App\Http\Controllers\Admin\KhsController::class, 'downloadPdf'])->name('pdf');
     });
 
     // LMS Admin Routes

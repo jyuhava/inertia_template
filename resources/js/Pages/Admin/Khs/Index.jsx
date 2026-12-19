@@ -100,6 +100,12 @@ export default function Index({ mahasiswa, periodeKrs, ipk }) {
                                         >
                                             Cetak
                                         </a>
+                                        <a
+                                            href={route('admin.mahasiswa.khs.pdf', [mahasiswa.id, periode.id])}
+                                            className="inline-flex items-center justify-center px-4 py-2 text-[10px] font-bold uppercase tracking-widest border bg-white text-black border-[#e5e5e5] hover:border-black transition-colors"
+                                        >
+                                            Unduh PDF
+                                        </a>
                                     </div>
                                 </div>
                             ))

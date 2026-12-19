@@ -72,4 +72,25 @@ class KhsSurveyModuleTest extends TestCase
         extract($this->context());
         $this->actingAs($user)->get(route('mahasiswa.khs.show', $period))->assertNotFound();
     }
+
+    public function test_admin_can_download_khs_as_pdf(): void
+    {
+        extract($this->context());
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.mahasiswa.khs.pdf', [$student, $period]));
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+    }
+
+    public function test_non_admin_cannot_download_khs_pdf(): void
+    {
+        extract($this->context());
+
+        $this->actingAs($user)
+            ->get(route('admin.mahasiswa.khs.pdf', [$student, $period]))
+            ->assertForbidden();
+    }
 }
