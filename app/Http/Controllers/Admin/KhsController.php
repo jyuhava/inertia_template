@@ -8,6 +8,10 @@ use App\Models\PeriodeKrs;
 use App\Models\Krs;
 use App\Models\Penilaian;
 use Barryvdh\DomPDF\Facade\Pdf;
+use chillerlan\QRCode\Common\EccLevel;
+use chillerlan\QRCode\Output\QRMarkupSVG;
+use chillerlan\QRCode\QRCode;
+use chillerlan\QRCode\QROptions;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -155,6 +159,13 @@ class KhsController extends Controller
         $data['docId'] = 'KHS-'.$mahasiswa->nim.'-'.$periodeKrs->id;
         $ips = (float) $data['ips'];
         $data['maxSksNextSemester'] = $ips >= 3 ? 24 : ($ips >= 2.5 ? 21 : ($ips >= 2 ? 18 : 15));
+        $data['qrDataUri'] = $this->qrDataUri(
+            'https://alwafi.ac.id/verify/khs?doc='.$data['docId']
+            .'&nim='.$mahasiswa->nim
+            .'&ips='.$data['ips']
+            .'&ipk='.$data['ipk']
+            .'&status=VALID'
+        );
 
         $fileName = 'KHS_'.$mahasiswa->nim.'_'.($periodeKrs->nama_periode ?: $periodeKrs->id).'.pdf';
         $fileName = preg_replace('/[^A-Za-z0-9._-]+/', '_', $fileName);
@@ -162,6 +173,22 @@ class KhsController extends Controller
         $pdf = Pdf::loadView('pdf.khs', $data)->setPaper('a4', 'portrait');
 
         return $inline ? $pdf->stream($fileName) : $pdf->download($fileName);
+    }
+
+    /**
+     * QR verifikasi dokumen (SVG data URI) agar bisa disematkan ke PDF dompdf
+     * tanpa bergantung pada ekstensi GD.
+     */
+    private function qrDataUri(string $payload): string
+    {
+        $options = new QROptions([
+            'outputInterface' => QRMarkupSVG::class,
+            'outputBase64' => true,
+            'eccLevel' => EccLevel::M,
+            'quietzoneSize' => 2,
+        ]);
+
+        return (new QRCode($options))->render($payload);
     }
 
     /**

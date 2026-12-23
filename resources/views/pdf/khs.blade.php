@@ -32,8 +32,11 @@
         .nilai-akhir { font-size: 11px; font-weight: bold; }
         .ttd { width: 100%; margin-top: 18px; }
         .ttd td { width: 50%; text-align: center; font-size: 9px; vertical-align: top; }
-        .ttd .space { height: 44px; }
+        .ttd .space { height: 100px; }
         .ttd .nama { border-top: 1px solid #111; display: inline-block; padding-top: 2px; min-width: 165px; font-weight: bold; text-transform: uppercase; }
+        .qr-wrap { margin: 4px 0 2px; }
+        .qr { width: 72px; height: 72px; border: 1px solid #111; padding: 2px; background: #fff; }
+        .qr-caption { font-family: "DejaVu Sans", sans-serif; font-size: 7px; color: #444; margin-bottom: 3px; }
         .legal { margin-top: 14px; border-top: 1px dashed #999; padding-top: 4px; font-size: 7.5px; color: #555; }
         .legal .kanan { float: right; font-family: monospace; }
     </style>
@@ -160,7 +163,10 @@
             <td>
                 <div>Bogor, {{ $tanggalCetak }}</div>
                 <div>Ketua Program Studi / Bagian Akademik,</div>
-                <div class="space"></div>
+                <div class="qr-wrap">
+                    <img class="qr" alt="QR Verifikasi KHS STIT Al-Wafi" src="{{ $qrDataUri }}">
+                </div>
+                <div class="qr-caption">Dokumen Terverifikasi Digital</div>
                 <span class="nama">Bagian Akademik STIT Al-Wafi</span><br>
                 NIDN / NIP. 2108198501
             </td>

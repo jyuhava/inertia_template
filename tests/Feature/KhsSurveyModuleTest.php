@@ -111,4 +111,30 @@ class KhsSurveyModuleTest extends TestCase
         // Isi harus identik: satu template, satu renderer.
         $this->assertSame(strlen($download->getContent()), strlen($preview->getContent()));
     }
+
+    public function test_khs_pdf_includes_digital_verification_qr(): void
+    {
+        extract($this->context());
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.mahasiswa.khs.pdf', [$student, $period]));
+
+        $response->assertOk();
+
+        $content = '';
+        preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $response->getContent(), $streams);
+        foreach ($streams[1] as $stream) {
+            $decoded = @gzuncompress($stream);
+            if ($decoded !== false) {
+                $content .= $decoded;
+            }
+        }
+
+        // Label verifikasi tampil di PDF (teks dompdf di-encode UTF-16BE).
+        $label = mb_convert_encoding('Dokumen Terverifikasi Digital', 'UTF-16BE', 'UTF-8');
+        $this->assertStringContainsString($label, $content);
+
+        // QR digambar sebagai path vektor, bukan gambar rusak/kosong.
+        $this->assertGreaterThan(1000, preg_match_all('/\bl\b/', $content));
+    }
 }
