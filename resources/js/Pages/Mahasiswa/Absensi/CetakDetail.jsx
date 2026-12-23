@@ -318,7 +318,7 @@ export default function CetakDetail({ mahasiswa, jadwalKuliah, periodeKrs, absen
                                 <div className="p-1.5 border border-neutral-300 print:border-black rounded bg-white inline-block shadow-sm print:shadow-none">
                                     <QRCodeSVG
                                         value={qrVerificationPayload}
-                                        size={78}
+                                        size={110}
                                         title="QR Verifikasi Presensi STIT Al-Wafi"
                                     />
                                 </div>

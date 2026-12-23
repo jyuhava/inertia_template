@@ -284,7 +284,7 @@ export default function Print({ periodeAktif, krsData, mahasiswa }) {
                                 <div className="p-1.5 border border-neutral-300 print:border-black rounded bg-white inline-block shadow-sm print:shadow-none">
                                     <QRCodeSVG
                                         value={qrVerificationPayload}
-                                        size={72}
+                                        size={110}
                                         title="QR Verifikasi KRS STIT Al-Wafi"
                                     />
                                 </div>
