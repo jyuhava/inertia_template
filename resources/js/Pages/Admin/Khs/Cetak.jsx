@@ -47,7 +47,7 @@ export default function Cetak({ mahasiswa, periodeKrs, krs, ips, ipk, totalSks, 
     // Digital verification payload for QR Code
     const qrVerificationPayload = useMemo(() => {
         const docId = `KHS-${mahasiswa.nim}-${periodeKrs.id}`;
-        return `https://alwafi.ac.id/verify/khs?doc=${docId}&nim=${mahasiswa.nim}&ips=${ips}&ipk=${ipk}&status=VALID`;
+        return `${window.location.origin}/verify/khs?doc=${docId}&nim=${mahasiswa.nim}&ips=${ips}&ipk=${ipk}&status=VALID`;
     }, [mahasiswa, periodeKrs, ips, ipk]);
 
     return (

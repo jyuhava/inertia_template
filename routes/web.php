@@ -656,6 +656,14 @@ Route::middleware(['auth', 'not-mahasiswa'])->prefix('raker')->name('raker.')->g
     Route::post('submissions/{submission}/borang6/reorder', [RakerBorang6Controller::class, 'reorder'])->name('borang6.reorder');
 });
 
+// Public access (tanpa auth) - Verifikasi dokumen akademik via QR code
+Route::prefix('verify')->name('verify.')->group(function () {
+    Route::get('khs', [\App\Http\Controllers\DocumentVerificationController::class, 'khs'])->name('khs');
+    Route::get('krs', [\App\Http\Controllers\DocumentVerificationController::class, 'krs'])->name('krs');
+    Route::get('absensi', [\App\Http\Controllers\DocumentVerificationController::class, 'absensi'])->name('absensi');
+    Route::get('absensi-detail', [\App\Http\Controllers\DocumentVerificationController::class, 'absensiDetail'])->name('absensi-detail');
+});
+
 // Public access (tanpa auth) - Notulen rapat publik
 Route::get('public/meeting/{token}', [\App\Http\Controllers\PublicMeetingMinuteController::class, 'show'])->name('meeting-minutes.public');
 Route::get('public/meeting/{token}/official-document/download', [\App\Http\Controllers\PublicMeetingMinuteController::class, 'downloadOfficialDocument'])->name('meeting-minutes.public.official-document');

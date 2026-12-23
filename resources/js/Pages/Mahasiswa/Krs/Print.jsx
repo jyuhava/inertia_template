@@ -30,7 +30,7 @@ export default function Print({ periodeAktif, krsData, mahasiswa }) {
     // QR verification payload
     const qrVerificationPayload = useMemo(() => {
         const docId = `KRS-${mahasiswa.nim}-${periodeAktif?.id || 'AKTIF'}`;
-        return `https://alwafi.ac.id/verify/krs?doc=${docId}&nim=${mahasiswa.nim}&sks=${totalSks}&status=APPROVED`;
+        return `${window.location.origin}/verify/krs?doc=${docId}&nim=${mahasiswa.nim}&sks=${totalSks}&status=APPROVED`;
     }, [mahasiswa, periodeAktif, totalSks]);
 
     return (

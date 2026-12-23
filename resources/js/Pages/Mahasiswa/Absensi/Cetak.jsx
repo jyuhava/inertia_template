@@ -41,7 +41,7 @@ export default function Cetak({ mahasiswa, periodeKrs, krsList, statistik, tangg
     // QR verification payload
     const qrVerificationPayload = useMemo(() => {
         const docId = `ABS-${mahasiswa.nim}-${periodeKrs.id}`;
-        return `https://alwafi.ac.id/verify/absensi?doc=${docId}&nim=${mahasiswa.nim}&avg=${statistik.rata_rata_kehadiran}&status=VALID`;
+        return `${window.location.origin}/verify/absensi?doc=${docId}&nim=${mahasiswa.nim}&avg=${statistik.rata_rata_kehadiran}&status=VALID`;
     }, [mahasiswa, periodeKrs, statistik]);
 
     return (

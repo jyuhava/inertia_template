@@ -41,8 +41,8 @@ export default function CetakDetail({ mahasiswa, jadwalKuliah, periodeKrs, absen
     // QR verification payload
     const qrVerificationPayload = useMemo(() => {
         const docId = `ABS-DTL-${mahasiswa.nim}-${jadwalKuliah.id}`;
-        return `https://alwafi.ac.id/verify/absensi-detail?doc=${docId}&nim=${mahasiswa.nim}&mk=${jadwalKuliah.kode_mata_kuliah}&pct=${statistik.persentase_kehadiran}&status=VALID`;
-    }, [mahasiswa, jadwalKuliah, statistik]);
+        return `${window.location.origin}/verify/absensi-detail?doc=${docId}&nim=${mahasiswa.nim}&mk=${jadwalKuliah.kode_mata_kuliah}&pct=${statistik.persentase_kehadiran}&periode=${periodeKrs.id}&status=VALID`;
+    }, [mahasiswa, jadwalKuliah, statistik, periodeKrs]);
 
     return (
         <div className="min-h-dvh bg-neutral-100 print:bg-white text-neutral-900 font-serif selection:bg-neutral-200">
