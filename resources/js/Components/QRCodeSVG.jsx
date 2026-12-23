@@ -115,8 +115,12 @@ const QRCodeGenerator = (function () {
         }
     }
 
+    // Baris RS_BLOCK_TABLE per level adalah L, M, Q, H, sedangkan nilai
+    // errorCorrectLevel mengikuti format QR (L=1, M=0, Q=3, H=2).
+    const RS_BLOCK_ROW = [1, 0, 3, 2];
+
     function getRsBlocks(typeNumber, errorCorrectLevel) {
-        const offset = (typeNumber - 1) * 4 + errorCorrectLevel;
+        const offset = (typeNumber - 1) * 4 + RS_BLOCK_ROW[errorCorrectLevel];
         const row = RS_BLOCK_TABLE[offset];
         const list = [];
         for (let i = 0; i < row.length; i += 3) {
@@ -164,6 +168,12 @@ const QRCodeGenerator = (function () {
 
         let totalDataCount = 0;
         for (let i = 0; i < rsBlocks.length; i++) totalDataCount += rsBlocks[i].dataCount;
+
+        // Data melebihi kapasitas versi ini: lempar agar pemanggil mencoba
+        // versi yang lebih besar, bukan memotong data diam-diam.
+        if (buffer.length > totalDataCount * 8) {
+            throw new Error('Data overflow');
+        }
 
         if (buffer.length + 4 <= totalDataCount * 8) {
             buffer.put(0, 4);
@@ -249,6 +259,10 @@ const QRCodeGenerator = (function () {
             this.setupTimingPattern();
             this.setupTypeInfo(false, 0);
 
+            if (this.typeNumber >= 7) {
+                this.setupTypeNumber(false);
+            }
+
             const data = createData(this.typeNumber, this.errorCorrectLevel, this.data);
             this.mapData(data, 0);
         }
@@ -297,6 +311,23 @@ const QRCodeGenerator = (function () {
                         }
                     }
                 }
+            }
+        }
+        setupTypeNumber(test) {
+            const bits = (function (data) {
+                let d = data << 12;
+                while (d >= (1 << 12)) {
+                    let b = 1;
+                    while ((1 << (12 + b)) <= d) b++;
+                    d ^= (0x1f25 << (b - 1));
+                }
+                return (data << 12) | d;
+            })(this.typeNumber);
+
+            for (let i = 0; i < 18; i++) {
+                const mod = !test && ((bits >> i) & 1) === 1;
+                this.modules[Math.floor(i / 3)][(i % 3) + this.moduleCount - 8 - 3] = mod;
+                this.modules[(i % 3) + this.moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
             }
         }
         setupTypeInfo(test, maskPattern) {
